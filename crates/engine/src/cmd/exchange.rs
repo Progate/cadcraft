@@ -667,6 +667,15 @@ fn publish_file_parts(sheets: &[String]) -> Vec<String> {
         .collect()
 }
 
+/// The files PUBLISH writes for `sheets`, one PDF each, when `path` is picked: beside it, named
+/// after it and the sheet.
+pub fn publish_files(path: &str, sheets: &[String]) -> Vec<String> {
+    let path = std::path::Path::new(path);
+    let stem = path.file_stem().map(|s| s.to_string_lossy().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "Drawing".into());
+    let dir = path.parent().map(std::path::Path::to_path_buf).unwrap_or_default();
+    publish_file_parts(sheets).into_iter().map(|part| dir.join(format!("{stem}-{part}.pdf")).to_string_lossy().into_owned()).collect()
+}
+
 fn run_publish(s: &mut Session, p: &Value) -> Result<Value> {
     let d = s.doc()?;
     let sheets: Vec<String> = match p.get("layouts") {
@@ -710,17 +719,12 @@ fn run_publish(s: &mut Session, p: &Value) -> Result<Value> {
             other => other,
         });
     }
-    let base = str_param(p, "path").map(|path| {
-        let pb = std::path::Path::new(path);
-        let stem = pb.file_stem().map(|s| s.to_string_lossy().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "Drawing".into());
-        (pb.parent().map(std::path::Path::to_path_buf).unwrap_or_default(), stem)
-    });
-    let file_parts = publish_file_parts(&sheets);
+    let files = str_param(p, "path").map(|path| publish_files(path, &sheets));
     let mut out = Vec::new();
-    for (name, part) in sheets.iter().zip(file_parts) {
+    for (i, name) in sheets.iter().enumerate() {
         let mut q = json!({ "layout": name });
-        if let Some((dir, stem)) = &base {
-            q["path"] = json!(dir.join(format!("{stem}-{part}.pdf")).to_string_lossy());
+        if let Some(file) = files.as_ref().and_then(|files| files.get(i)) {
+            q["path"] = json!(file);
         }
         let mut r = s.execute("plot", &q).map_err(|e| bad("publish", format!("{name}: {e}")))?;
         if let Some(o) = r.as_object_mut() {
@@ -728,7 +732,7 @@ fn run_publish(s: &mut Session, p: &Value) -> Result<Value> {
         }
         out.push(r);
     }
-    let message = match &base {
+    let message = match &files {
         Some(_) => format!("Published {} sheet(s): {}", out.len(), out.iter().filter_map(|r| r["path"].as_str()).collect::<Vec<_>>().join(", ")),
         None => format!("Published {} sheet(s)", out.len()),
     };
@@ -1660,6 +1664,12 @@ mod tests {
         for p in [json!({ "layouts": [] }), json!({ "layouts": ["Nope"] }), json!({ "layouts": "Layout1" }), json!({ "layouts": [1] })] {
             assert!(s.execute("publish", &p).is_err(), "{p}");
         }
+    }
+
+    #[test]
+    fn publish_files_names_what_publish_writes() {
+        let sheets = ["Model".to_string(), "A/1".to_string(), "a_1".to_string()];
+        assert_eq!(publish_files("/tmp/plan.pdf", &sheets), ["/tmp/plan-Model.pdf", "/tmp/plan-A_1.pdf", "/tmp/plan-a_1-2.pdf"]);
     }
 
     #[test]

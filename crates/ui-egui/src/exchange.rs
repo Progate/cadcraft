@@ -374,6 +374,7 @@ pub fn publish_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     ctx.data_mut(|d| d.insert_temp(id, state));
     if let Some((chosen, single_pdf)) = do_publish {
         *open = false;
+        app.publish_sheets = (!single_pdf).then(|| chosen.clone());
         let res = app
             .pick_then(Pick::Save(format!("{stem}.pdf")), move |app, path| {
                 app.run("publish", json!({ "path": path, "layouts": chosen, "singlePdf": single_pdf }))

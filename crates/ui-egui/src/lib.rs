@@ -377,6 +377,10 @@ pub struct CadApp {
     pub opening: opening::Opening,
     /// The Save As dialog's choices while it is open ([`saveas`]).
     pub saveas: Option<saveas::SaveAsState>,
+    /// The sheets of the publish that asked for the file dialog, when it writes one PDF each: it
+    /// writes [`cadcraft_engine::cmd::exchange::publish_files`], not the path picked. For a host
+    /// whose dialog does not ask before replacing files.
+    pub publish_sheets: Option<Vec<String>>,
     /// LISP files named at launch that wait for the drawings being read ([`Self::open_lisp_files_after_reads`]).
     launch_lisp: LaunchLisp,
     pub integrated_titlebar: bool,
@@ -555,6 +559,7 @@ impl CadApp {
             open_error: None,
             opening: opening::Opening::default(),
             saveas: None,
+            publish_sheets: None,
             launch_lisp: LaunchLisp::default(),
             integrated_titlebar: false,
             title_bar: None,

@@ -22,6 +22,12 @@ craft-libs は Progate/craft-libs の `browseros-cadcraft`、egui は Progate/eg
 パネルの並びなどを保存する `apps/cadcraft/src/workspace.rs` はデスクトップ版の実行ファイルの中にある。BrowserOS の窓は
 別の実行ファイル（packages の native/）が持つので、`cadcraft-ui-egui` の `workspace` として同じファイルを出す。
 
+### シートごとに発行するときの出力先を渡す
+
+シートごとの PDF の発行は、保存先の窓で選んだ名前にシートの名前を足したファイルへ書く。BrowserOS の保存先の窓は、
+上書きしてよいかをアプリの側で聞くので、書くファイルが要る。`CadApp::publish_sheets` と
+`cadcraft_engine::cmd::exchange::publish_files` がそれを渡す。書くファイルの決まりは PUBLISH と同じ関数を使う。
+
 ### 日本語の画面
 
 `crates/ui-egui/src/i18n/ja.tsv` は上流への寄稿（storytold/cadcraft#1822）に、画面にあって表に無い行を足したもの。
