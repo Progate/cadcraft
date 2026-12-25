@@ -2713,9 +2713,9 @@
 @plural	{n} object selected	{n} 個のオブジェクトを選択
 justify	Center	中央
 menu	Dimension	寸法
-menu	Draw	作図
+menu	Draw	作成
 menu	Edit	編集
-menu	Modify	修正
+menu	Modify	変更
 menu	View	表示
 	Another command started while the file dialog was open; choose Layout from Template again.	ファイルを選ぶ間に別のコマンドが始まりました。もう一度「テンプレートからレイアウト」を選んでください。
 	Incomplete system clipboard DXF. Paste cancelled.	クリップボードの DXF が不完全なため、貼り付けをキャンセルしました。
