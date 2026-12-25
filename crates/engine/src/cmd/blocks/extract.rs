@@ -327,12 +327,12 @@ fn csv(columns: &[String], rows: &[Vec<Cell>], sep: char) -> String {
 
 /// Write the extracted table to `path`, held to the automation roots.
 fn write_file(path: &str, text: &str) -> Result<()> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         crate::file_access::check_write(path).map_err(EngineError::Other)?;
         std::fs::write(path, text).map_err(|e| EngineError::Other(format!("{path}: {e}")))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = text;
         Err(EngineError::Other(format!("{path}: files can't be written in the browser")))

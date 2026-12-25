@@ -146,14 +146,14 @@ pub(super) fn run_saveas(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// Write the template: natively to `path` through a temporary file; on the web as a download.
 fn store(path: &str, bytes: &[u8]) -> Result<()> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // Exclusively create a fresh temporary file and rename it into place so a planted
         // `<path>.cadcraft-tmp` symlink cannot redirect the write (CWE-59).
         crate::file_access::check_write(path).map_err(|e| bad("layout.saveas", e))?;
         crate::atomic_write::write_atomic_making_folders(std::path::Path::new(path), bytes).map_err(|e| bad("layout.saveas", format!("{path}: {e}")))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         super::super::exchange::deliver_file("layout.saveas", path, bytes, super::super::file::deliver())
     }

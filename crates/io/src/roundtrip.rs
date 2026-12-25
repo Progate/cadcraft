@@ -18,10 +18,10 @@ use cadcraft_doc::{Drawing, Entity, EntityKind, EntityStore, Handle, RawTag};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod baseline;
 mod census;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod corpus;
 
 pub use census::{Census, census, census_of, compare_census};

@@ -7,7 +7,7 @@
 //! host's io hooks like OPEN, so the engine stays I/O-agnostic.
 
 use std::path::Path;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -22,10 +22,10 @@ use crate::cmd::{CommandSpec, always, bad, has_doc, str_param};
 use crate::{Result, Session};
 
 /// Most drawings one folder library lists.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_FILES: usize = 2000;
 /// Most directory entries looked at in a folder library.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_SCANNED: usize = 100_000;
 /// Most blocks a palette listing holds: the rest of a hostile file's table is left out.
 const MAX_LISTED: usize = 10_000;
@@ -34,9 +34,9 @@ const MAX_LIBRARIES: usize = 64;
 /// The longest library path kept.
 const MAX_PATH_BYTES: usize = 4096;
 /// The file in the settings folder that keeps the library list, and its largest size.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const LIST_FILE: &str = "block-libraries.json";
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_LIST_BYTES: usize = 256 << 10;
 
 /// How many parsed library drawings stay in memory.
@@ -61,7 +61,7 @@ pub fn clear_library_cache() {
 
 /// The file's size and modification time; `None` where it cannot be told (nothing is kept then).
 fn stamp(path: &str) -> Option<(u64, Option<SystemTime>)> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     std::fs::metadata(path).ok().filter(std::fs::Metadata::is_file).map(|m| (m.len(), m.modified().ok()))
@@ -132,7 +132,7 @@ fn is_drawing(p: &Path) -> bool {
 
 /// The drawings in a folder, by name: `(block name, full path)`, and whether some were left out.
 fn folder_files(dir: &Path) -> Result<(Vec<(String, String)>, bool)> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let rd = std::fs::read_dir(dir).map_err(|e| bad("blocklibrary", format!("{}: {e}", dir.display())))?;
         let entries: Vec<PathBuf> = rd.filter_map(|e| e.ok()).map(|e| e.path()).take(MAX_SCANNED.saturating_add(1)).collect();
@@ -148,7 +148,7 @@ fn folder_files(dir: &Path) -> Result<(Vec<(String, String)>, bool)> {
         out.truncate(MAX_FILES);
         Ok((out, truncated))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = dir;
         Err(bad("blocklibrary", "paths are not available on the web"))
@@ -163,7 +163,7 @@ fn same_path(a: &str, b: &str) -> bool {
 
 /// Whether `path` is a folder.
 fn is_folder(path: &str) -> bool {
-    !cfg!(target_arch = "wasm32") && Path::new(path).is_dir()
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown")) && Path::new(path).is_dir()
 }
 
 /// The first `MAX_LISTED` named blocks of a library drawing by name (no generated or layout
@@ -258,7 +258,7 @@ fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// Where the library list is kept.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn list_path() -> Option<PathBuf> {
     crate::settings_dir::current().map(|d| d.join(LIST_FILE))
 }
@@ -270,7 +270,7 @@ fn acceptable(path: &str) -> bool {
 
 /// The list in the settings folder. The file is hand-editable, so what it holds is checked here.
 /// `Ok(None)`: no settings folder or no file yet. `Err`: a file that is there but unreadable.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_list() -> std::result::Result<Option<Vec<String>>, String> {
     let Some(path) = list_path() else { return Ok(None) };
     if !path.exists() {
@@ -282,7 +282,7 @@ fn read_list() -> std::result::Result<Option<Vec<String>>, String> {
 }
 
 /// On the web there is no settings folder: the list lives in memory only.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_list() -> std::result::Result<Option<Vec<String>>, String> {
     Ok(None)
 }
@@ -302,7 +302,7 @@ fn load_list() -> (Vec<String>, Option<String>) {
 }
 
 /// Write the list to `path`, its folder made if needed. `false` when it could not be written.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_list(path: &Path, list: &[String]) -> bool {
     let Ok(bytes) = serde_json::to_vec_pretty(list) else { return false };
     if let Some(dir) = path.parent()
@@ -319,7 +319,7 @@ fn save_list(list: &[String]) {
         *m = list.to_vec();
     }
     // A list that cannot be written is still kept for this session.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(p) = list_path() {
         UNSAVED.store(!write_list(&p, list), Ordering::Relaxed);
     }

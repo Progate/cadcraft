@@ -508,7 +508,7 @@ fn read_census_reports_entities_the_reader_left_out() {
 /// The round trips of a synthetic drawing through CADCraft's own DXF and DWG writers: whatever
 /// they lose shows in the comparison. Plain geometry, layers, xdata and unmodelled objects must
 /// come back from DXF.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dxf_round_trip_of_plain_geometry_is_lossless() {
     use corpus::{Format, round_trip};
@@ -532,7 +532,7 @@ fn dxf_round_trip_of_plain_geometry_is_lossless() {
     assert_eq!(dwg.comparison.tally(Category::Geometry), Tally::default(), "{:#?}", dwg.comparison.differences);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn hostile_files_are_reported_not_crashed() {
     use corpus::{CorpusOptions, check_bytes};
@@ -554,7 +554,7 @@ fn hostile_files_are_reported_not_crashed() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn report_renders_as_markdown_and_json() {
     use corpus::{CorpusOptions, CorpusReport, check_bytes};
@@ -582,7 +582,7 @@ fn report_renders_as_markdown_and_json() {
     assert!(json["files"][1]["openError"].as_str().is_some_and(|e| !e.is_empty()), "{json}");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_folder_it_cannot_read_is_reported_not_skipped() {
     let w = corpus::walk(std::path::Path::new("no/such/corpus/folder"), &[]);
@@ -612,7 +612,7 @@ fn corpus_files_walks_folders_and_skips_the_report() {
 /// when the variable is unset, so CI passes without the corpus. It reports, it doesn't fail on
 /// differences; set `CADCRAFT_CORPUS_STRICT=1` to fail when a file doesn't open, save or reopen,
 /// or when a writer leaves records out of a saved file ([`corpus::CorpusReport::strict_failures`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn corpus_round_trip_report() {
     let Some(dir) = std::env::var_os("CADCRAFT_CORPUS_DIR").map(std::path::PathBuf::from) else {
@@ -634,7 +634,7 @@ fn corpus_round_trip_report() {
 /// A type the DWG writer can't write is reported as lost on save, per type: in the route's
 /// `not_written`, on the lost entity rows, in the Markdown and as a strict failure. A type it
 /// writes (OLE2FRAME, kept by CADCraft without modelling it) is none of these.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn types_the_dwg_writer_cannot_write_are_reported_lost() {
     use corpus::{CorpusReport, FileReport, Format, round_trip};
@@ -692,7 +692,7 @@ fn types_the_dwg_writer_cannot_write_are_reported_lost() {
 // The corpus baseline
 
 /// A corpus report over a drawing saved as DXF and as DWG: two files, four round trips.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 fn baseline_report() -> corpus::CorpusReport {
     crate::dwg_worker::allow_in_process();
     let d = drawing();
@@ -702,13 +702,13 @@ fn baseline_report() -> corpus::CorpusReport {
 }
 
 /// What a check says, as `regression` lines and `improvement` lines.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 fn verdict(base: &baseline::Baseline, r: &corpus::CorpusReport) -> (Vec<String>, Vec<String>) {
     let v = base.check(r);
     (v.regressions, v.improvements)
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_run_matches_its_own_baseline_and_the_file_reads_back() {
     use baseline::Baseline;
@@ -727,7 +727,7 @@ fn a_run_matches_its_own_baseline_and_the_file_reads_back() {
     assert!(Baseline { version: 1, files: Default::default() }.to_json().contains("\"files\": {}"));
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_baseline_file_that_is_wrong_is_refused() {
     use baseline::Baseline;
@@ -742,7 +742,7 @@ fn a_baseline_file_that_is_wrong_is_refused() {
     );
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn more_differences_than_the_baseline_fail_and_fewer_only_say_so() {
     use baseline::Baseline;
@@ -777,7 +777,7 @@ fn more_differences_than_the_baseline_fail_and_fewer_only_say_so() {
     assert!(imp[0].contains("geometry lost 2 → 0"), "{imp:?}");
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn hatch_boundary_representation_is_informational_for_baselines() {
     use baseline::Baseline;
@@ -795,7 +795,7 @@ fn hatch_boundary_representation_is_informational_for_baselines() {
     assert!(!Baseline::from_report(&newer).to_json().contains("representation"));
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_file_or_route_that_stops_working_is_a_regression() {
     use baseline::Baseline;
@@ -830,7 +830,7 @@ fn a_file_or_route_that_stops_working_is_a_regression() {
     assert_eq!(imp, ["a.dxf (dxf → dwg): now saves and reopens", "sub/b.dwg: now opens"]);
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_panic_fails_even_when_the_baseline_was_taken_with_it() {
     use baseline::Baseline;
@@ -845,7 +845,7 @@ fn a_panic_fails_even_when_the_baseline_was_taken_with_it() {
     assert_eq!(reg, ["a.dxf (dxf → dxf): CADCraft panicked", "sub/b.dwg: CADCraft panicked opening it"]);
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn the_corpus_and_the_baseline_must_list_the_same_files_and_routes() {
     use baseline::Baseline;
@@ -872,7 +872,7 @@ fn the_corpus_and_the_baseline_must_list_the_same_files_and_routes() {
 
 /// What the baseline records of the files read: a file that holds more than the drawing read from
 /// it counts as before.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn what_opening_leaves_out_is_part_of_the_baseline() {
     use baseline::Baseline;
@@ -888,7 +888,7 @@ fn what_opening_leaves_out_is_part_of_the_baseline() {
 
 /// The DWG library catches the panics of its reader and writer and reports them as plain errors;
 /// they are panics all the same, and a baseline taken with one does not accept it.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn panics_the_dwg_library_catches_are_panics_too() {
     use baseline::Baseline;
@@ -942,7 +942,7 @@ fn caught_dwg_panics_in_other_words_are_not_known_failures() {
 
 /// A census that did not run leaves every "read" number at 0: that is not a file that reads
 /// better, it is a check that did not happen.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_census_that_did_not_run_is_not_an_improvement() {
     use baseline::Baseline;
@@ -960,7 +960,7 @@ fn a_census_that_did_not_run_is_not_an_improvement() {
 
 /// Everything a baseline records survives its file, including what reading leaves out and the
 /// records a writer can't write.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_baseline_with_read_counts_and_unwritten_types_reads_back() {
     use baseline::Baseline;
@@ -977,7 +977,7 @@ fn a_baseline_with_read_counts_and_unwritten_types_reads_back() {
 
 /// A census that cannot count a file is a check that did not happen, also against a baseline
 /// that records no read losses for it.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn an_uncounted_file_fails_even_when_the_baseline_has_no_read_losses() {
     use baseline::Baseline;
@@ -993,7 +993,7 @@ fn an_uncounted_file_fails_even_when_the_baseline_has_no_read_losses() {
 
 /// The harness's own steps after a file opens do not stop a run when they panic; they leave a
 /// note, and the baseline does not accept it, with or without read losses on record.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_panic_counting_or_comparing_what_was_read_is_a_regression() {
     use baseline::Baseline;
@@ -1012,7 +1012,7 @@ fn a_panic_counting_or_comparing_what_was_read_is_a_regression() {
 }
 
 /// A route that saves but does not reopen still knows what the writer could not write.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn unwritten_types_are_compared_when_a_route_does_not_reopen() {
     use baseline::Baseline;
@@ -1029,7 +1029,7 @@ fn unwritten_types_are_compared_when_a_route_does_not_reopen() {
 
 /// A run that does not save a route has no unwritten types to compare, and a failed comparison of
 /// what was read is a panic, not a file that reads better.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_run_that_did_not_get_so_far_is_not_judged_by_what_it_did_not_reach() {
     use baseline::Baseline;
@@ -1055,7 +1055,7 @@ fn a_run_that_did_not_get_so_far_is_not_judged_by_what_it_did_not_reach() {
 
 /// A route that starts to work is an improvement, and the types the writer cannot write are still
 /// compared with what the baseline lists.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_route_that_starts_to_work_still_has_its_unwritten_types_compared() {
     use baseline::Baseline;
@@ -1075,7 +1075,7 @@ fn a_route_that_starts_to_work_still_has_its_unwritten_types_compared() {
 }
 
 /// A baseline over the size a run reads is not written.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_baseline_over_the_size_a_run_reads_does_not_fit() {
     assert!(baseline::fits(&"x".repeat(baseline::MAX_BYTES as usize)));
@@ -1083,7 +1083,7 @@ fn a_baseline_over_the_size_a_run_reads_does_not_fit() {
 }
 
 /// A scratch folder of its own.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn scratch_dir(tag: &str) -> std::path::PathBuf {
     let d = std::env::temp_dir().join(format!("cc-io-replace-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
@@ -1091,7 +1091,7 @@ fn scratch_dir(tag: &str) -> std::path::PathBuf {
     d
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn replacing_a_file_makes_it_new_and_leaves_no_temp_behind() {
     let d = scratch_dir("plain");
@@ -1106,7 +1106,7 @@ fn replacing_a_file_makes_it_new_and_leaves_no_temp_behind() {
 }
 
 /// A hard link cannot be seen from the path; writing to it would change the other name too.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn replacing_a_file_does_not_write_through_a_hard_link() {
     let d = scratch_dir("hard");
@@ -1119,7 +1119,7 @@ fn replacing_a_file_does_not_write_through_a_hard_link() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
-#[cfg(all(unix, not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 #[test]
 fn replacing_a_file_does_not_write_through_a_symlink() {
     let d = scratch_dir("sym");
@@ -1140,7 +1140,7 @@ fn replacing_a_file_does_not_write_through_a_symlink() {
 }
 
 /// The temp name does not grow with the destination's: a name near the 255-byte limit works.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn replacing_a_file_with_a_name_near_the_limit_works() {
     let d = scratch_dir("long");
@@ -1154,7 +1154,7 @@ fn replacing_a_file_with_a_name_near_the_limit_works() {
 
 /// A DWG library error that is not a caught panic stays an ordinary failure: the panic texts must
 /// not be mistaken for the library's other errors (or the worker's that are not a stopped worker).
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn ordinary_dwg_failures_are_not_panics() {
     use baseline::Baseline;
@@ -1181,7 +1181,7 @@ fn ordinary_dwg_failures_are_not_panics() {
 
 /// A panic the DWG library catches inside one proxy record is a note, not an error; it is a panic
 /// all the same. An ordinary note about a record that was left out is not.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_panic_the_dwg_library_notes_for_one_record_is_a_panic() {
     use baseline::Baseline;
@@ -1203,7 +1203,7 @@ fn a_panic_the_dwg_library_notes_for_one_record_is_a_panic() {
 }
 
 /// The same panic noted only while the saved file is read back belongs to that route.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_panic_noted_only_when_a_saved_file_is_reopened_is_a_panic() {
     use baseline::Baseline;
@@ -1224,7 +1224,7 @@ fn a_panic_noted_only_when_a_saved_file_is_reopened_is_a_panic() {
 
 /// A saved file that cannot be kept is the harness's note, not the reader's: its path names a
 /// panic text here, and the route still reopened, so it is not reported as a panic.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_keep_failure_whose_path_names_a_panic_is_not_a_panic() {
     use baseline::Baseline;

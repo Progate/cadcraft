@@ -81,7 +81,7 @@ fn layout_flags_are_saved_as_read() {
 }
 
 // The DWG bridge is unavailable on wasm and FreeBSD ARM64 (#2526); DWG saving fails there.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn layout_flags_survive_a_dwg_save() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -123,7 +123,7 @@ fn a_layout_record_without_its_marker_takes_no_plot_flags_as_its_own() {
 /// The DWG bridge carries a DWG's layout flags into the DXF CADCraft reads: a DWG another program
 /// wrote with PSLTSCALE off and LIMCHECK on in its layout converts to a DXF that says so.
 // The DWG bridge is unavailable on wasm and FreeBSD ARM64 (#2526).
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_dwg_layouts_flags_reach_the_converted_dxf() {
     let mut doc = acadrust::CadDocument::new();

@@ -6,12 +6,12 @@ mod empty_model_layouts;
 mod help;
 mod lisp_script;
 // DWG output needs craft-dwg's bridge.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod ltype_dwg_note;
 mod mcp_connect;
 mod pdf_import;
 // The corpus holds DWG drawings, which need craft-dwg's bridge.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod roundtrip_baseline;
 mod skipped_records;
 mod template;

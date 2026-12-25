@@ -992,7 +992,7 @@ fn a_drawing_without_named_page_setups_writes_none() {
     assert!(!text.contains("ACAD_PLOTSETTINGS") && !text.contains("PLOTSETTINGS"));
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn named_page_setups_survive_a_dwg_save() {
     cadcraft_io::dwg_worker::allow_in_process();

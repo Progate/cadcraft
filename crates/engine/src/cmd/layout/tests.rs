@@ -580,7 +580,7 @@ fn plot_goes_through_the_hook() {
     assert_eq!(one["layout"], "Layout1");
     let text = String::from_utf8(super::super::file::base64_decode(one["data"].as_str().unwrap()).unwrap()).unwrap();
     assert!(text.contains("Paper(\"Layout1\")"), "one sheet renders that layout, not the session space: {text}");
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let path = std::env::temp_dir().join(format!("cadcraft-plot-test-{}.pdf", std::process::id()));
         let ps = path.to_string_lossy().to_string();
@@ -661,7 +661,7 @@ fn plot_help_names_the_device_and_the_built_in_devices() {
 /// The path's extension picks the plot format as EXPORT does, in any case; one that names no
 /// format (or none) is refused instead of writing a PDF under that name, and a device that writes
 /// another format is refused.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn plot_path_extension_picks_the_format_like_export() {
     super::super::file::set_io(super::super::file::IoHooks {

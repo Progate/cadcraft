@@ -3,7 +3,7 @@
 //! read cancelled while the reader runs is reported as cancelled, not as a drawing. `read_file`
 //! keeps the plain `IoHooks::read`.
 
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use std::sync::Mutex;
 

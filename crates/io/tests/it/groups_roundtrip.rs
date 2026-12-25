@@ -3,10 +3,10 @@
 
 use cadcraft_doc::{Common, Drawing, EntityKind, Group, Line, Space};
 use cadcraft_geom::Vec3;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use cadcraft_io::{SaveOptions, Version};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn groups_survive_dwg_round_trip() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -95,12 +95,12 @@ fn reading_groups_scales_linearly() {
     assert!(ratio < 64.0, "16x the groups took {ratio:.1}x as long ({small:?} -> {large:?})");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type Links = std::collections::BTreeMap<String, Vec<String>>;
 
 /// The GROUP objects of a DXF, by handle, with their members (340), the reactors (330 in
 /// `{ACAD_REACTORS`) of every record, and the entities' handles.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn groups_and_reactors(dxf: &[u8]) -> (Links, Links, Vec<String>) {
     let tags = craft_dxf::parse(dxf).expect("parse");
     let (mut groups, mut reactors, mut entities) = (Links::new(), Links::new(), Vec::new());
@@ -128,7 +128,7 @@ pub(crate) fn groups_and_reactors(dxf: &[u8]) -> (Links, Links, Vec<String>) {
 /// #4808: an entity CADCraft keeps as it was read (a type it doesn't model) stays in its group, and
 /// names the group as a reactor like the other members do. One the file can't hold is in neither:
 /// a proxy of a class the drawing doesn't list, or a region's SAT text in a DXF from 2013 on.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_group_keeps_the_members_kept_as_raw_records() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -168,7 +168,7 @@ fn a_group_keeps_the_members_kept_as_raw_records() {
 }
 
 /// The entity types CADCraft doesn't model that the DWG library has a form for.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const DWG_FORMS: [&str; 36] = [
     "3DSOLID",
     "REGION",
@@ -212,7 +212,7 @@ const DWG_FORMS: [&str; 36] = [
 /// model, and none that the DWG library left out: a type it doesn't know (here by its letter
 /// case), or one it reads in no block, on a second layout. What the DWG holds outside the group (a
 /// `3DLINE`, which becomes a line) doesn't name it either.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_group_in_a_dwg_names_the_raw_members_the_dwg_holds() {
     cadcraft_io::dwg_worker::allow_in_process();

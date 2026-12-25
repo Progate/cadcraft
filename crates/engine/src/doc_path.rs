@@ -64,11 +64,11 @@ fn on_mapped_share(doc: &Path, real: &dyn Fn(&Path) -> Option<PathBuf>) -> Optio
 
 /// The path `p` really names, through links and mapped drives (Windows gives a mapped network
 /// drive's root as `\\?\UNC\server\share\`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn real_path(p: &Path) -> Option<PathBuf> {
     std::fs::canonicalize(p).ok()
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn real_path(_: &Path) -> Option<PathBuf> {
     None
 }

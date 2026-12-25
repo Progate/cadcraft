@@ -17,7 +17,7 @@ use crate::cmd::options::{DRAWING_VARS, PROFILE_VARS};
 use serde_json::{Value, json};
 
 /// The largest defaults file read; it is a few short lines.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_BYTES: usize = 64 * 1024;
 
 /// A name or value as an error shows it: a garbage file cannot fill the status line.
@@ -155,7 +155,7 @@ pub fn template(session: &Session) -> String {
 }
 
 /// Reads the defaults file at `path` and applies it (see [`apply`]). The error names the file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn load(session: &mut Session, path: &std::path::Path) -> Result<Vec<&'static str>, String> {
     let bytes = crate::capped_read::read_capped(path, MAX_BYTES).map_err(|e| format!("{}: {e}", path.display()))?;
     let text = String::from_utf8(bytes).map_err(|_| format!("{}: not UTF-8 text", path.display()))?;

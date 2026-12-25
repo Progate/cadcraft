@@ -195,7 +195,7 @@ fn overrides_set_in_the_model_are_written_and_read_back() -> TestResult {
     Ok(())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// Overrides set on a leader in the model come back from every DWG version.
 #[test]
 fn overrides_set_in_the_model_survive_dwg() -> TestResult {

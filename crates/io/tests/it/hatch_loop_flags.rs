@@ -146,7 +146,7 @@ fn undocumented_boundary_bits_are_not_written_back() {
 }
 
 #[test]
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 fn boundary_flags_survive_dwg_open_and_both_save_formats() {
     cadcraft_io::dwg_worker::allow_in_process();
     for flags in [[7, 22, 7, 6], [7, 22, 6, 20]] {

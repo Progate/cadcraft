@@ -95,7 +95,7 @@ fn a_drawing_that_opens_clears_an_unread_failure() {
 
 /// The desktop build reads a drawing on a worker thread (`opening`) and finishes the open on a
 /// later frame: a read that fails there is recorded like a failed open from bytes, once.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_background_open_that_fails_is_recorded_once() {
     let mut app = CadApp::new(Session::empty(), Services::default());

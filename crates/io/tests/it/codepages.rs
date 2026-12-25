@@ -246,7 +246,7 @@ fn hostile_multibyte_never_panics() {
 
 /// A pre-2007 DWG keeps its code page through the acadrust bridge: a Cyrillic R2000 DXF saved as
 /// DWG (acadrust writes 2004, text in ANSI_1251) opens with its text.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn pre_2007_dwg_text_decodes_through_the_bridge() {
     cadcraft_io::dwg_worker::allow_in_process();

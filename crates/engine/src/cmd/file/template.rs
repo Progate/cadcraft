@@ -25,7 +25,7 @@ fn template_for(s: &Session, p: &Value) -> Result<Option<String>> {
         Some(Value::Null) | None if p.get("metric").is_some_and(|m| !m.is_null()) => Ok(None),
         // The web build cannot read a path, and its saved profile may name one (a profile made on
         // the desktop, or QNEWTEMPLATE set there): a bare NEW stays a blank drawing there.
-        Some(Value::Null) | None if cfg!(target_arch = "wasm32") => Ok(None),
+        Some(Value::Null) | None if cfg!(all(target_arch = "wasm32", target_os = "unknown")) => Ok(None),
         Some(Value::Null) | None => Ok(Some(s.settings.qnewtemplate.clone()).filter(|t| !t.is_empty())),
         Some(_) => Err(bad("new", "`template` must be a file path")),
     }
@@ -64,7 +64,7 @@ fn read_template(path: &str) -> Result<Drawing> {
     (hooks.read)(&bytes, path).map_err(|e| bad("new", format!("template {path}: {e}")))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// The bytes of the template at `path`, once the automation roots allow reading it.
 fn read_bytes(path: &str) -> Result<Vec<u8>> {
     crate::file_access::check_read(path).map_err(|e| bad("new", e))?;
@@ -72,7 +72,7 @@ fn read_bytes(path: &str) -> Result<Vec<u8>> {
 }
 
 /// The bytes of the template at `path`, held to the automation roots.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_bytes(path: &str) -> Result<Vec<u8>> {
     Err(bad("new", format!("template {path}: paths are not available on the web")))
 }

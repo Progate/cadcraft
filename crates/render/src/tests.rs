@@ -1653,7 +1653,7 @@ fn a_wide_plot_style_line_in_a_block_shows_its_strip_inside_a_viewport() {
 }
 
 /// The viewport contents built on all cores cull block contents as on one thread.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn viewport_block_culling_on_all_cores_matches_one_thread() {
     let mut d = Drawing::new_imperial();
@@ -1674,7 +1674,7 @@ fn viewport_block_culling_on_all_cores_matches_one_thread() {
 
 /// The viewport contents built on all cores keep a block line whose linetype text alone reaches
 /// the window, as on one thread (#3898): every chunk culls with the drawing's decorated linetypes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn viewport_decorated_linetypes_on_all_cores_match_one_thread() {
     let points = |subject: bool, plotting: bool| {

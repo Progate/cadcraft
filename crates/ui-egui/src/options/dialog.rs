@@ -91,7 +91,7 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
 /// Unlike the other tabs it doesn't go through OPTIONS: no command may change these settings, or an
 /// agent in the window could widen its own folders. They are saved at once for `cadcraft-cli mcp`
 /// too ([`crate::agents::Agents::set_settings`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn agents(app: &mut CadApp, ui: &mut egui::Ui) {
     use craft_ui::patterns::preferences::SettingsDraft;
     if !app.agents.mcp_flag() {
@@ -126,13 +126,13 @@ fn agents(app: &mut CadApp, ui: &mut egui::Ui) {
 }
 
 /// The browser build has no connection for agents.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn agents(_: &mut CadApp, ui: &mut egui::Ui) {
     hint(ui, crate::tl!("AI apps work with the desktop app; the web version has no connection for them."));
 }
 
 /// The section of the Agents page's draft that holds the agent settings.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const AGENTS_PAGE: &str = "agents";
 
 fn grid(ui: &mut egui::Ui, id: &str, add: impl FnOnce(&mut egui::Ui)) {
@@ -304,12 +304,12 @@ fn files(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
         ui.end_row();
         // The web build cannot read a template path, so a bare NEW ignores the setting there: the
         // row is only offered where it has an effect. A value in an imported profile is left as is.
-        if !cfg!(target_arch = "wasm32") {
+        if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             template_row(app, ui, changes);
             ui.end_row();
         }
     });
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         // No template on the web: say only what is true there.
         hint(ui, crate::tl!("New and the first drawing at startup use these units."));
     } else {
@@ -736,8 +736,8 @@ fn preferences(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>
     if right_click {
         right_click_window(&app.options, ui.ctx(), &mut right_click, changes);
     }
-    // The web build is always the latest: there is nothing to check for there.
-    if !cfg!(target_arch = "wasm32") {
+    // The web build is always the latest, and BrowserOS gets new versions as a package: there is nothing to check for there.
+    if !cfg!(target_family = "wasm") {
         ui.add_space(6.0);
         let mut check = app.options.check_updates_at_start;
         if ui.checkbox(&mut check, crate::tl!("Check for updates when CADCraft starts")).changed() {

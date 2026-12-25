@@ -204,7 +204,7 @@ fn a_user_defined_hatch_keeps_its_line_definitions_through_dxf_and_dwg() {
     assert_eq!(back.pattern_lines.len(), 2, "{:?}", back.pattern_lines);
     assert!(near(&back.pattern_lines, &lines), "{:?}", back.pattern_lines);
     // A DWG keeps them too: the DWG bridge converts the same written HATCH.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         cadcraft_io::dwg_worker::allow_in_process();
         let dwg = cadcraft_io::write(&d, "user-pattern.dwg").expect("write dwg");

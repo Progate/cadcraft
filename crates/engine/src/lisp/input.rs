@@ -92,7 +92,7 @@ impl FileAsk {
 /// file system to look in, so the name is taken as given, and opening it then fails the way every
 /// file function there does (`open` gives nil).
 fn file_answer(req: &GetRequest, name: String, new: bool) -> Result<Value, Again> {
-    if cfg!(not(target_arch = "wasm32")) {
+    if cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) {
         let exists = super::builtins::file_exists(&name);
         if !new && !exists {
             return Err(format!("Can't find file {name}.").as_str().into());

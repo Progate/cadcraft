@@ -85,14 +85,14 @@ fn extension(path: &str) -> String {
 
 /// Write `bytes` to `path` through a temporary file, so a failed write keeps the old file.
 fn write_file(cmd: &str, path: &str, bytes: &[u8]) -> Result<()> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // Exclusively create a fresh temporary file and rename it into place so a planted
         // `<path>.cadcraft-tmp` symlink cannot redirect the export write (CWE-59).
         crate::file_access::check_write(path).map_err(|e| bad(cmd, e))?;
         crate::atomic_write::write_atomic_making_folders(std::path::Path::new(path), bytes).map_err(|e| bad(cmd, format!("{path}: {e}")))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         deliver_file(cmd, path, bytes, super::file::deliver())
     }
@@ -100,7 +100,7 @@ fn write_file(cmd: &str, path: &str, bytes: &[u8]) -> Result<()> {
 
 /// No file system on the web: hand the bytes to the host's delivery hook (a browser download)
 /// named after `path`, like SAVE and TABLEEXPORT do. EXPORT and PLOT (PUBLISH, EXPORTPDF) use it.
-#[cfg(any(test, target_arch = "wasm32"))]
+#[cfg(any(test, all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn deliver_file(cmd: &str, path: &str, bytes: &[u8], hook: Option<super::file::DeliverHook>) -> Result<()> {
     let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| path.to_string());
     let mime = match extension(&name).as_str() {
@@ -417,13 +417,13 @@ pub(super) fn cleared_note(n: usize) -> String {
 
 /// The bytes of the file to import, held to the automation roots.
 fn read_file(_path: &str) -> Result<Vec<u8>> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         crate::file_access::check_read(_path).map_err(|e| bad("import", e))?;
         crate::capped_read::read_capped(std::path::Path::new(_path), crate::cmd::file::MAX_DRAWING_BYTES)
             .map_err(|e| bad("import", format!("{_path}: {e}")))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     Err(bad("import", "paths are not available on the web; pass `data`"))
 }
 

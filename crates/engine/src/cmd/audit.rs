@@ -57,7 +57,7 @@ fn run_drawingrecovery(s: &mut Session, p: &Value) -> Result<Value> {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn recoverable_files() -> Vec<crate::autosave::Recoverable> {
     let dir = crate::autosave::savefilepath();
     if dir.is_empty() {
@@ -67,17 +67,17 @@ fn recoverable_files() -> Vec<crate::autosave::Recoverable> {
     crate::autosave::recoverable(std::path::Path::new(&dir), "")
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn recoverable_files() -> Vec<crate::autosave::Recoverable> {
     Vec::new()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn discard_file(path: &str) {
     crate::autosave::discard(path);
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn discard_file(_: &str) {}
 
 /// Check the current drawing; with `fix`, repair it (one undo step).
@@ -179,7 +179,7 @@ fn audit_result(s: &mut Session, report: &crate::audit::Report) -> Result<Value>
 }
 
 /// Write the report to the `.adt` file beside the saved drawing, held to the automation roots.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_audit_log(s: &Session, report: &crate::audit::Report) {
     let (path_str, title) = match s.state() {
         Ok(st) => (st.path.clone(), st.title.clone()),
@@ -201,10 +201,10 @@ fn write_audit_log(s: &Session, report: &crate::audit::Report) {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn write_audit_log(_: &Session, _: &crate::audit::Report) {}
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// The bytes of the file at `path`, once the automation roots allow reading it.
 fn read_path(cmd: &str, path: &str) -> Result<Vec<u8>> {
     crate::file_access::check_read(path).map_err(|e| bad(cmd, e))?;
@@ -212,7 +212,7 @@ fn read_path(cmd: &str, path: &str) -> Result<Vec<u8>> {
 }
 
 /// The bytes of the drawing at `path`, held to the automation roots.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_path(cmd: &str, _path: &str) -> Result<Vec<u8>> {
     Err(bad(cmd, "paths are not available on the web; pass `data`"))
 }

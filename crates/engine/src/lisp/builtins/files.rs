@@ -132,7 +132,7 @@ pub(super) fn findfile(a: &[Value]) -> R {
 }
 
 /// Read a regular text file up to 64 MiB, replacing invalid UTF-8 and returning `None` on read failure.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn read_text_file(path: impl AsRef<std::path::Path>) -> Option<String> {
     // Read through a byte-limited, regular-file-only reader so a path naming an endless device
     // cannot exhaust memory before the 64 MiB cap is enforced (CWE-400).
@@ -143,24 +143,24 @@ pub fn read_text_file(path: impl AsRef<std::path::Path>) -> Option<String> {
 }
 
 /// Return `None` on the web, where native filesystem paths are unavailable.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn read_text_file(_path: impl AsRef<std::path::Path>) -> Option<String> {
     None
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn can_write(path: &str) -> bool {
     std::path::Path::new(path).parent().is_none_or(|d| d.as_os_str().is_empty() || d.exists())
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn can_write(_path: &str) -> bool {
     false
 }
 
 /// Write or append `bytes`, doing nothing when the automation roots refuse the path. On failure the
 /// error comes with the number of bytes already written to the file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_text_file(path: &str, bytes: &[u8], append: bool) -> Result<(), (usize, std::io::Error)> {
     use std::io::Write;
     if crate::file_access::check_write(path).is_err() {
@@ -195,20 +195,20 @@ fn write_text_file(path: &str, bytes: &[u8], append: bool) -> Result<(), (usize,
     Ok(())
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn write_text_file(_path: &str, _bytes: &[u8], _append: bool) -> Result<(), (usize, std::io::Error)> {
     Ok(())
 }
 
 /// A file or a folder: routines test whether a module is installed with `(findfile "module/.")`.
 /// Outside the automation roots the answer is no.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn file_exists(path: &str) -> bool {
     let p = std::path::Path::new(path);
     crate::file_access::check_read(p).is_ok() && (p.is_file() || p.is_dir())
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn file_exists(_path: &str) -> bool {
     false
 }

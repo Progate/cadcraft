@@ -23,10 +23,10 @@ pub(crate) const MAX_XREF_OBJECTS: usize = 4_000_000;
 /// Most referenced files read in one go (nested xrefs included).
 const MAX_XREF_FILES: usize = 1000;
 /// Largest referenced file read.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_XREF_BYTES: u64 = 512 << 20;
 /// Most bytes read from referenced files in one go (nested xrefs included).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_XREF_TOTAL_BYTES: u64 = 1 << 30;
 
 /// The kinds of named symbols an object can refer to.
@@ -130,13 +130,13 @@ impl Outcome {
 /// What one load (with its nested xrefs) has used so far.
 #[derive(Default)]
 struct Ctx {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     sources: Sources,
     /// The files being loaded, outermost first (a file already here is a circular reference).
     chain: Vec<PathBuf>,
     objects: usize,
     files: usize,
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     bytes: u64,
     /// Messages about nested xrefs.
     notes: Vec<String>,
@@ -146,7 +146,7 @@ struct Ctx {
 
 /// Decoded sources for one traversal. Only keep the drawing *before* loading children:
 /// cycles, relative paths and the remaining depth depend on the branch that reached it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Default)]
 struct Sources {
     entries: std::collections::HashMap<PathBuf, (Vec<u8>, Drawing)>,
@@ -154,7 +154,7 @@ struct Sources {
     objects: usize,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Sources {
     fn decode(
         &mut self,
@@ -211,7 +211,7 @@ impl Missing {
     fn outcome(self, path: &str) -> (XrefStatus, String) {
         match self {
             Self::NotFound => {
-                let why = if cfg!(target_arch = "wasm32") { "files are not available on the web" } else { "file not found" };
+                let why = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { "files are not available on the web" } else { "file not found" };
                 (XrefStatus::NotFound, format!("{path}: {why}"))
             }
             Self::Refused(r) => (XrefStatus::Unresolved, format!("{path}: not opened, {r}")),
@@ -222,11 +222,11 @@ impl Missing {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn canonical(p: &Path) -> PathBuf {
     std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn canonical(p: &Path) -> PathBuf {
     p.to_path_buf()
 }
@@ -278,9 +278,9 @@ pub(crate) fn find(path: &str, host: Option<&Path>, chosen: bool) -> Result<Path
     let files: Vec<PathBuf> = files.into_iter().filter(allowed).collect();
     let outside = files.len() < looked_for;
     // A match found by ignoring case that the roots refuse counts as outside them too.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let mut refused_match = false;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let found = files.iter().find(|p| p.is_file()).cloned().or_else(|| {
         files.iter().find_map(|p| {
             let c = match case_insensitive(p) {
@@ -296,15 +296,15 @@ pub(crate) fn find(path: &str, host: Option<&Path>, chosen: bool) -> Result<Path
             ok.then_some(c)
         })
     });
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let outside = outside || refused_match;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let found: Option<PathBuf> = None;
     found.ok_or(if outside { Missing::OutsideRoots } else { refused.map_or(Missing::NotFound, Missing::Refused) })
 }
 
 /// Upper bound on directory entries scanned per path component by [`case_insensitive`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_CASE_SCAN: usize = 10_000;
 
 /// The existing file `p` names when its letters' case is ignored, on file systems that don't
@@ -312,7 +312,7 @@ const MAX_CASE_SCAN: usize = 10_000;
 /// `Plan.dwg`; Windows finds it, and so should Linux. Each missing component is matched against
 /// its folder's entries; an exact match always wins, and an ambiguous one finds nothing. `Err` when
 /// the automation roots refuse a place it would have to look in.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn case_insensitive(p: &Path) -> Result<Option<PathBuf>, ()> {
     use std::path::Component;
     // Under the automation roots a place is probed only when the roots allow it, or when it lies on
@@ -362,7 +362,7 @@ const HEAD_BYTES: usize = 4096;
 /// binary DXF) describes the same read.
 fn read(file: &Path, source: Option<(&Path, usize)>, cx: &mut Ctx) -> Result<(Drawing, Option<Stamp>, Vec<u8>), String> {
     let hooks = super::super::super::file::io().ok_or("file formats are not available in this build")?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use std::io::Read;
         crate::file_access::check_read(file)?;
@@ -401,7 +401,7 @@ fn read(file: &Path, source: Option<(&Path, usize)>, cx: &mut Ctx) -> Result<(Dr
         };
         Ok((drawing, read_as, head))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (hooks, file, source, cx);
         Err("files are not available on the web".into())
@@ -414,17 +414,17 @@ fn read(file: &Path, source: Option<(&Path, usize)>, cx: &mut Ctx) -> Result<(Dr
 /// changed.
 pub(crate) type Stamp = (u64, std::time::SystemTime);
 
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn stamp_of(m: &std::fs::Metadata) -> Option<Stamp> {
     Some((m.len(), m.modified().ok()?))
 }
 
 /// The [`Stamp`] of the file at `file` now.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn stamp(file: &Path) -> Option<Stamp> {
     stamp_of(&std::fs::metadata(file).ok()?)
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn stamp(_file: &Path) -> Option<Stamp> {
     None
 }
@@ -765,7 +765,7 @@ pub(crate) fn detach(d: &mut Drawing, key: &str) -> usize {
 mod tests {
     use super::*;
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn only_nested_reads_populate_the_cache() {
         let mut sources = Sources::default();
@@ -783,7 +783,7 @@ mod tests {
         assert_eq!(calls, 2);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn replaced_source_of_the_same_length_is_decoded_again() {
         let mut sources = Sources::default();
@@ -898,7 +898,7 @@ mod tests {
 
     /// A name found as it is spelled costs no search of its folder, and one that is not there costs one while any are left.
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn a_folder_is_searched_only_while_searches_last() {
         let dir = std::env::temp_dir().join(format!("cadcraft-find-within-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();

@@ -17,10 +17,10 @@
 use cadcraft_doc::{DevicePaper, Orientation, PlotOutput, PlotterConfig};
 
 /// Most printers listed.
-#[cfg(all(any(unix, windows), not(target_arch = "wasm32")))]
+#[cfg(all(any(unix, windows), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 const MAX_PRINTERS: usize = 64;
 /// Largest PPD file read (bytes).
-#[cfg(all(unix, not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 const MAX_PPD: u64 = 4 << 20;
 /// Most copies of one job.
 pub const MAX_COPIES: u32 = 999;
@@ -177,7 +177,7 @@ pub fn windows_config(name: &str, paper: (f64, f64), printable: (f64, f64, f64, 
     system_device(name, "", default_name, papers)
 }
 
-#[cfg(all(unix, not(target_arch = "wasm32")))]
+#[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn ppd(queue: &str) -> Option<Ppd> {
     // A queue name, never a path: an instance (`queue/instance`) shares its queue's PPD.
     let queue = queue.split('/').next()?;
@@ -192,7 +192,7 @@ fn ppd(queue: &str) -> Option<Ppd> {
 }
 
 /// The device for one printer craft-print listed; `None` when it offers no papers.
-#[cfg(all(any(unix, windows), not(target_arch = "wasm32")))]
+#[cfg(all(any(unix, windows), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn device(p: &craft_print::Printer) -> Option<PlotterConfig> {
     #[cfg(unix)]
     {
@@ -214,7 +214,7 @@ const DRIVER_WAIT: std::time::Duration = std::time::Duration::from_secs(3);
 /// `ask()` for the printer `key`, on its own thread, given up after `wait`. A printer whose
 /// thread is still out (stuck in its driver) isn't asked again until that thread ends, so a
 /// stuck driver neither holds up the listing nor gathers threads. `None` when given up.
-#[cfg(any(windows, all(test, not(target_arch = "wasm32"))))]
+#[cfg(any(windows, all(test, not(all(target_arch = "wasm32", target_os = "unknown")))))]
 fn bounded<T: Send + 'static>(key: &str, wait: std::time::Duration, ask: impl FnOnce() -> T + Send + 'static) -> Option<T> {
     use std::sync::{Mutex, PoisonError};
     static OUT: Mutex<Vec<String>> = Mutex::new(Vec::new());
@@ -238,13 +238,13 @@ fn bounded<T: Send + 'static>(key: &str, wait: std::time::Duration, ask: impl Fn
 
 /// The system printers as devices (none when the system has no spooler). Asks the spooler, and
 /// on Windows each driver, so it is slow: call it off the UI thread.
-#[cfg(all(any(unix, windows), not(target_arch = "wasm32")))]
+#[cfg(all(any(unix, windows), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub fn printers() -> Vec<PlotterConfig> {
     craft_print::printer_queues().iter().take(MAX_PRINTERS).filter_map(device).collect()
 }
 
 /// The craft-print job for a plot sent to `printer` on its paper called `paper`.
-#[cfg(all(any(unix, windows), not(target_arch = "wasm32")))]
+#[cfg(all(any(unix, windows), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn job(printer: &str, paper: &str, copies: u32, title: &str) -> Result<craft_print::Job, String> {
     let job = craft_print::Job {
         printer: Some(printer.to_string()),
@@ -273,7 +273,7 @@ fn job(printer: &str, paper: &str, copies: u32, title: &str) -> Result<craft_pri
 
 /// Send `pdf` to `printer` on the paper called `paper` (a name [`printers`] gave). Returns the
 /// spooler's job id.
-#[cfg(all(any(unix, windows), not(target_arch = "wasm32")))]
+#[cfg(all(any(unix, windows), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub fn print(printer: &str, paper: &str, copies: u32, title: &str, pdf: &[u8]) -> Result<String, String> {
     let said = craft_print::submit(pdf, &job(printer, paper, copies, title)?).map_err(|e| e.to_string())?;
     Ok(job_id(printer, &said))

@@ -1,7 +1,7 @@
 //! DRAWINGRECOVERY: list, open and delete the autosave files a stopped app left behind, and never
 //! touch a file that isn't one of them. Its own test binary: SAVEFILEPATH is process-wide.
 
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use cadcraft_engine::Session;
 use cadcraft_engine::autosave;

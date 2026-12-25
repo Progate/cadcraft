@@ -141,7 +141,7 @@ fn run_until(req: Request, mut cancelled: impl FnMut(&Options) -> bool) -> Optio
 /// Start building `req` on a worker thread for `key`; the worker asks `ctx` for a
 /// frame when it is done. `None` when there are no threads (the web build) or none could be
 /// started: the caller builds synchronously.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn spawn(mut req: Request, key: super::ListKey, ctx: &egui::Context) -> Option<Job> {
     let (tx, rx) = std::sync::mpsc::channel();
     let cancel = Arc::new(AtomicBool::new(false));
@@ -172,7 +172,7 @@ pub(super) fn spawn(mut req: Request, key: super::ListKey, ctx: &egui::Context) 
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn spawn(_req: Request, _key: super::ListKey, _ctx: &egui::Context) -> Option<Job> {
     None
 }

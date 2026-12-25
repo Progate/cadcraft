@@ -241,7 +241,7 @@ fn quick_right_click_cancels_a_palette_placement_only() {
 /// Edit > Paste, the context menu and a typed PASTECLIP (#3320) read the system clipboard first:
 /// they are offered with nothing copied here, ask the window for its text, and paste what this
 /// window holds when none arrives.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn menu_and_typed_paste_ask_the_window_for_the_system_clipboard() {
     let mut app = CadApp::new(Session::new(), Services::default());
@@ -284,7 +284,7 @@ fn menu_and_typed_paste_ask_the_window_for_the_system_clipboard() {
 /// A held paste is dropped by Escape, completes on a `Paste` that arrives on the frame its wait
 /// runs out, and a `Paste` answering a request already given up on does not paste again, while a
 /// later Ctrl+V does.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_held_paste_is_cancelled_by_escape_and_runs_once() {
     let mut app = CadApp::new(Session::new(), Services::default());
@@ -412,7 +412,7 @@ fn a_held_paste_is_cancelled_by_escape_and_runs_once() {
 /// Where the window answers in the next frame or not at all, a request stops being answerable
 /// after that frame: the paste falls back at once and a later plain-text `Paste` is ordinary
 /// command-line text, not a drawing paste or an answer.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn without_late_answers_a_paste_after_the_next_frame_is_ordinary() {
     let mut app = CadApp::new(Session::new(), Services::default());
@@ -462,7 +462,7 @@ fn without_late_answers_a_paste_after_the_next_frame_is_ordinary() {
 
 /// A paste command the user bound to a key of its own reads the system clipboard first, like a
 /// menu paste: the key press is not a `Paste` event, so nothing has been read when it fires.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_paste_bound_to_another_key_asks_the_window_for_the_system_clipboard() {
     let mut app = CadApp::new(Session::new(), Services::default());
@@ -494,7 +494,7 @@ fn a_paste_bound_to_another_key_asks_the_window_for_the_system_clipboard() {
 /// A held paste belongs to the drawing it was asked for in: when another drawing is shown before
 /// the clipboard has been read (a background open finished), neither the answer nor the wait
 /// running out pastes into that one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_held_paste_does_not_run_in_another_drawing() {
     let mut app = CadApp::new(Session::new(), Services::default());
@@ -542,7 +542,7 @@ fn a_held_paste_does_not_run_in_another_drawing() {
 /// Input that answers the prompt of the command still running drops a paste held meanwhile: the
 /// command goes on with that input, and neither the clipboard's answer nor the wait running out
 /// cancels it to paste.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn input_to_the_running_command_drops_a_held_paste() {
     let mut app = CadApp::new(Session::new(), Services::default());
@@ -588,7 +588,7 @@ fn input_to_the_running_command_drops_a_held_paste() {
 
 /// A menu Paste asks the window for the clipboard and holds. When the answer is a picture, it ends that wait: the wait's
 /// timeout must not run `pasteclip` over the picture's prompt.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_picture_that_answers_a_held_paste_is_not_pasted_over_when_the_wait_runs_out() {
     cadcraft_engine::cmd::file::set_image_decoder(|b| cadcraft_io::raster::decode(b).map_err(|e| e.to_string()));
@@ -619,7 +619,7 @@ fn a_picture_that_answers_a_held_paste_is_not_pasted_over_when_the_wait_runs_out
 
 /// A picture that answers Paste as Block or Paste to Original Coordinates does not turn it into a picture paste: the
 /// command that was asked for runs, as it does when the answer is text.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_picture_that_answers_another_paste_command_runs_that_command() {
     cadcraft_engine::cmd::file::set_image_decoder(|b| cadcraft_io::raster::decode(b).map_err(|e| e.to_string()));
@@ -658,7 +658,7 @@ fn a_picture_that_answers_another_paste_command_runs_that_command() {
 
 /// A picture that arrives late, after the paste that asked for the clipboard was escaped and another command started,
 /// answers nothing: it does not cancel the command that is running.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_late_picture_does_not_cancel_a_command_started_after_the_paste_was_given_up() {
     cadcraft_engine::cmd::file::set_image_decoder(|b| cadcraft_io::raster::decode(b).map_err(|e| e.to_string()));
@@ -688,7 +688,7 @@ fn a_late_picture_does_not_cancel_a_command_started_after_the_paste_was_given_up
 }
 
 /// Edit > Paste of TSV text must still start PASTETABLE while a command waits for input.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn explicit_paste_of_tsv_while_a_command_waits_starts_pastetable() {
     let mut app = CadApp::new(Session::new(), Services::default());
@@ -712,7 +712,7 @@ fn explicit_paste_of_tsv_while_a_command_waits_starts_pastetable() {
 }
 
 /// An explicit paste command still runs its local-object fallback when the clipboard holds another window's marker.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn explicit_paste_with_a_foreign_local_marker_still_pastes_local_objects() {
     let mut app = CadApp::new(Session::new(), Services::default());
@@ -737,7 +737,7 @@ fn explicit_paste_with_a_foreign_local_marker_still_pastes_local_objects() {
 }
 
 /// Plain text that arrives while a paste request waits in its launch frame is command-line text and cancels that wait.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn unsolicited_paste_text_cancels_the_waiting_paste_it_does_not_answer() {
     let mut app = CadApp::new(Session::new(), Services::default());
@@ -767,7 +767,7 @@ fn unsolicited_paste_text_cancels_the_waiting_paste_it_does_not_answer() {
 }
 
 /// A rejected local marker still counts as this frame's Paste, so the same frame's Cmd/Ctrl+V chord is not run again.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn rejected_paste_marker_still_suppresses_its_keyboard_chord() {
     let mut app = CadApp::new(Session::new(), Services::default());

@@ -11,7 +11,7 @@
 extern crate wgpu_hal as hal;
 
 #[cfg(not(any(
-    target_arch = "wasm32",
+    all(target_arch = "wasm32", target_os = "unknown"),
     target_os = "ios",
     target_os = "visionos",
     target_env = "ohos"

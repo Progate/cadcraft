@@ -240,7 +240,7 @@ fn the_active_vport_points_at_the_named_ucs() {
     assert!(group(&active(&cadcraft_io::write_dxf(&unnamed)), "345").is_none());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn model_and_layout_ucs_survive_a_dwg_save() {
     // The drawing is the test's own, so it is converted in this process.

@@ -775,7 +775,7 @@ fn unknown_entity_ends_a_102_group_at_any_102_value_that_opens_none() {
 
 /// The DWG bridge's reader skips a group it doesn't know up to a plain `102 }`, so neither a named
 /// closer nor a missing one may hide the entities that follow.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dwg_keeps_the_entities_after_an_unknown_entity_with_a_102_group() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -908,7 +908,7 @@ fn an_xdata_handle_to_no_object_is_saved_as_read() {
 /// Arbitrary handles (320–329) in an XRECORD are the application's data, "taken as is" by the DXF
 /// reference: one to no object of the file is saved as read, even above the file's own handles, and
 /// one to an object of the file follows it (#4374).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_xrecords_arbitrary_handles_are_saved_as_read() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -1472,7 +1472,7 @@ fn hostile_raw_data_never_panics() {
 /// Through the DWG bridge (acadrust): what the DWG writer and reader keep of the same data.
 /// Entities and objects of custom classes, xdata on table records and blocks, entities' colour
 /// book names and reactors are not kept there (acadrust gaps); the rest is.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dwg_keeps_extension_dictionaries_xrecords_and_entity_xdata() {
     cadcraft_io::dwg_worker::allow_in_process();

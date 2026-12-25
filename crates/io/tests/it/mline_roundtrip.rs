@@ -281,7 +281,7 @@ fn hostile_mline_does_not_panic() {
     let _ = cadcraft_render::build(&d, &Space::Model, &cadcraft_render::Options::default());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn mline_survives_dwg_save_and_reopen() {
     cadcraft_io::dwg_worker::allow_in_process();

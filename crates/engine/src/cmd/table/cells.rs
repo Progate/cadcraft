@@ -512,12 +512,12 @@ pub(crate) fn table_csv(t: &Table, sep: char) -> String {
 
 /// Write `text` to `path`: natively the file, on the web a download through the host.
 fn write_text(path: &str, text: &str) -> Result<()> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         crate::file_access::check_write(path).map_err(|e| bad("tableexport", e))?;
         std::fs::write(path, text).map_err(|e| bad("tableexport", format!("{path}: {e}")))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| path.to_string());
         let deliver = crate::cmd::file::deliver().ok_or_else(|| bad("tableexport", "files can't be written in this build; use the returned csv"))?;

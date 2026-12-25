@@ -101,7 +101,7 @@ fn stylesmanager_creates_edits_saves_and_loads_tables() {
     assert!(s.execute("stylesmanager", &json!({"action": "load", "text": "{\"x\": 1}"})).is_err());
     assert!(s.execute("stylesmanager", &json!({"action": "delete", "name": "grayscale.ctb"})).is_err(), "built-ins stay");
     assert!(s.execute("stylesmanager", &json!({"action": "explode"})).is_err());
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let path = std::env::temp_dir().join(format!("cadcraft-pstyle-{}.stb.json", std::process::id()));
         let p = path.to_string_lossy().to_string();

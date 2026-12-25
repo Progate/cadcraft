@@ -79,7 +79,7 @@ fn dxf_mtext_caret_spaces_round_trip() -> TestResult {
     Ok(())
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn dwg_mtext_caret_spaces_round_trip() -> TestResult {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -109,7 +109,7 @@ fn dwg_mtext_caret_spaces_round_trip() -> TestResult {
     Ok(())
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn bridge_caret_space_is_escaped_once_in_each_direction() -> TestResult {
     cadcraft_io::dwg_worker::allow_in_process();

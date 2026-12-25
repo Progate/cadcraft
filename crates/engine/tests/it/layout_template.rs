@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 use crate::temp_dir::TempDir;
 
 fn hooks() {
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     cadcraft_io::dwg_worker::allow_in_process();
     // One set for the whole test binary, plotting included: the first one installed stays.
     crate::refedit_xref::hooks();

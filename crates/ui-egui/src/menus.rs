@@ -132,7 +132,8 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.dialog.qselect", "Quick Select...", &[], None),
     ("ui.dialog.parameters", "Parameters Manager", &["Window", "Parameters Manager"], None),
     ("ui.dialog.dsettings", "Drafting Settings...", &[], None),
-    #[cfg(not(target_arch = "wasm32"))]
+    // BrowserOS gets new versions as a package, so like the web build it has no update check.
+    #[cfg(not(target_family = "wasm"))]
     ("ui.updates.check", "Check for Updates…", &["Help", "Check for Updates…"], None),
     ("ui.dialog.about", "About CADCraft", &["Help", "About CADCraft"], None),
     ("ui.dialog.commands", "Command Reference", &["Help", "CADCraft Help"], Some("F1")),
@@ -370,7 +371,7 @@ fn run_ui_toggle_command(app: &mut CadApp, id: &str, params: &Value) -> Option<R
 
 /// Why Bangla stays English, naming only fonts `theme::bangla_font` looks for on this system. The web
 /// build embeds no Bangla face and cannot read installed fonts, so installing one would not help.
-const NO_BANGLA_FONT: &str = if cfg!(target_arch = "wasm32") {
+const NO_BANGLA_FONT: &str = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
     "The web version has no Bangla font, so the interface stays in English. Use the desktop app for Bangla."
 } else if cfg!(windows) {
     "No Bangla font is installed, so the interface stays in English. Install one (Nirmala UI or Vrinda) and restart CADCraft to use Bangla."
@@ -635,7 +636,7 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             app.ui.dialog = Some(id.trim_start_matches("ui.dialog.").to_string());
             Ok(Value::Null)
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(target_family = "wasm"))]
         "ui.updates.check" => {
             crate::updates_ui::check_now(app);
             Ok(Value::Null)
@@ -825,7 +826,7 @@ pub fn tree(app: &CadApp) -> Vec<(String, Vec<Entry>)> {
     }
     // File ▸ Exit runs `ui.quit`, as closing the window does: unsaved drawings are asked about
     // first. macOS has Quit in its app menu, and a browser page has no window to close (#4352).
-    if cfg!(not(any(target_os = "macos", target_arch = "wasm32"))) {
+    if cfg!(not(any(target_os = "macos", all(target_arch = "wasm32", target_os = "unknown")))) {
         add(&["File", "Exit"], "Exit", "ui.quit", None, true);
     }
     if let Some((_, file)) = out.iter_mut().find(|(m, _)| m == "File") {
@@ -1564,7 +1565,7 @@ mod reference_order_tests {
             Entry::Item { label, id, .. } if id == "ui.quit" => Some(label.as_str()),
             _ => None,
         });
-        if cfg!(any(target_os = "macos", target_arch = "wasm32")) {
+        if cfg!(any(target_os = "macos", all(target_arch = "wasm32", target_os = "unknown"))) {
             assert_eq!(exit, None);
             return;
         }

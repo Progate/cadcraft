@@ -644,7 +644,7 @@ pub fn show(app: &mut crate::CadApp, ui: &mut egui::Ui) {
         let modifiers = (!events.is_empty()).then_some(modifiers);
         app.forward_native_input(&ctx, events, modifiers);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     for dropped in &output.window_files {
         for path in dropped.files.iter().filter_map(|file| file.path.as_ref()) {
             app.open_path(path);

@@ -979,7 +979,7 @@ impl<'a> Builder<'a> {
     /// within its limits ([`Limits`]): the clipped copies a part holds are in no count, so the
     /// parts can hold more together than one list may. At the first part that doesn't fit the build
     /// is spent and the parts left are not joined.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn join(&mut self, parts: Vec<DisplayList>) {
         let points = |l: &DisplayList| l.verts.len().saturating_add(l.tris.len());
         for part in parts {

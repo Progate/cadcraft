@@ -1,6 +1,6 @@
 //! Real CadApp command/format boundaries. This integration binary owns its process-global
 //! format hooks: every hook delegates to cadcraft-io, and no writer reports synthetic success.
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use cadcraft_engine::cmd::file::{IoHooks, SaveAs, set_io, set_write_as};
 use cadcraft_engine::doc::geom::Vec3;

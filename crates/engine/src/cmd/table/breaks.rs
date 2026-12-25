@@ -11,7 +11,7 @@ use crate::cmd::{CommandSpec, bad, bool_or, str_param};
 use crate::{Accept, DocState, Input, Interactive, Prompt, Result, Session, Step};
 
 /// Largest linked file read (bytes).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_LINK_BYTES: usize = 8 << 20;
 /// Most files remembered per drawing as linked by the user ([`DocState::chosen_links`]).
 const MAX_CHOSEN_LINKS: usize = 1000;
@@ -240,7 +240,7 @@ fn link_file(id: &str, path: &str, st: &DocState, folder: Option<&std::path::Pat
     }
     let host = st.path.as_deref().map(std::path::Path::new);
     let file = crate::doc_path::resolve(path, host).map_err(|r| bad(id, format!("{path}: not opened, {r}")))?;
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         // Nothing is read there; [`read_link`] says so.
         return Ok(file);
     }
@@ -273,7 +273,7 @@ fn remember_link(st: &mut DocState, real: std::path::PathBuf) {
 /// Read a linked file through the host (natively the file system; not on the web).
 fn read_link(id: &str, file: &std::path::Path) -> Result<String> {
     let path = file.display();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         crate::file_access::check_read(file).map_err(|e| bad(id, e))?;
         // The limit is enforced on the bytes read, not on reported metadata, so a device or FIFO
@@ -283,7 +283,7 @@ fn read_link(id: &str, file: &std::path::Path) -> Result<String> {
         // the Windows code page: both are read as the text they hold, not as damaged UTF-8.
         Ok(craft_csv::decode_text(&bytes))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = path;
         Err(bad(id, "data links can't read files in the browser"))
@@ -414,7 +414,7 @@ mod tests {
     use super::*;
 
     /// A linked path naming an endless device is refused instead of buffered to EOF.
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     #[test]
     fn link_to_endless_device_is_rejected() {
         let dev = std::path::Path::new("/dev/zero");
@@ -468,7 +468,7 @@ mod tests {
         assert_eq!(separator("a.csv", "x;y"), ';');
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn link_strips_utf8_bom() {
         let path = std::env::temp_dir().join(format!("cadcraft_bom_link_{}.csv", std::process::id()));

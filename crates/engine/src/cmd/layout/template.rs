@@ -340,13 +340,13 @@ fn image_path(e: &Entity) -> Option<&str> {
 
 /// The bytes of the file at `path`, held to the automation roots.
 fn read_bytes(path: &str) -> Result<Vec<u8>> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         crate::file_access::check_read(path).map_err(|e| bad(ID, e))?;
         crate::capped_read::read_capped(std::path::Path::new(path), super::super::file::MAX_DRAWING_BYTES)
             .map_err(|e| bad(ID, format!("{path}: {e}")))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     Err(bad(ID, format!("{path}: paths are not available on the web; pass `data`")))
 }
 

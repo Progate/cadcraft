@@ -207,7 +207,7 @@ fn header_jog_angle_is_written_in_radians() {
 
 /// The DXF a DWG is read through has group 50 in degrees too. The DWG is made from our 2018 DXF
 /// without the xdata, so the angle is in its DIMSTYLE object, not in CADCraft's xdata.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dwg_style_jog_angle_is_read() {
     cadcraft_io::dwg_worker::allow_in_process();

@@ -89,7 +89,8 @@ fn craft_fonts(dir: &std::path::Path) -> Result<String, String> {
     // The manifest itself is confined too (a symlink in the checkout can't point it elsewhere), must
     // be a regular file, and is read through a limit so `/dev/zero` can't fill memory.
     let text = read_manifest(&resolve_font(&root, "fonts/manifest.txt")?)?;
-    let wasm = std::env::var("CARGO_CFG_TARGET_ARCH").is_ok_and(|a| a == "wasm32");
+    let wasm = std::env::var("CARGO_CFG_TARGET_ARCH").is_ok_and(|a| a == "wasm32")
+        && std::env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "unknown");
     let mut out = String::new();
     for (n, line) in text.lines().enumerate().map(|(n, l)| (n + 1, l.trim())).filter(|(_, l)| !l.is_empty() && !l.starts_with('#')) {
         let f: Vec<&str> = line.split(" | ").map(str::trim).collect();

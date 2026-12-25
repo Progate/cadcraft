@@ -100,7 +100,7 @@ fn distinct_paths<'a>(images: impl Iterator<Item = &'a Image>) -> Vec<String> {
 
 /// Whether `path` is a full path here, or on Windows where a drawing may have been written (a
 /// drive, `C:\maps\a.png`, or a share, `\\server\maps`), which other systems read as relative.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn full_path(path: &str) -> bool {
     let b = path.trim().as_bytes();
     std::path::Path::new(path.trim()).is_absolute() || b.starts_with(b"\\\\") || matches!(b, [d, b':', b'\\' | b'/', ..] if d.is_ascii_alphabetic())
@@ -109,7 +109,7 @@ fn full_path(path: &str) -> bool {
 /// The contents of the image file saved as `path` in a drawing at `host`. The loaders share `searches`, the folders that
 /// may still be searched for a name in other letter case.
 fn read_file(path: &str, host: Option<&str>, searches: &Mutex<usize>) -> std::result::Result<Vec<u8>, String> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use super::blocks::xref::find_file_within;
         // The one name that is not there waits for its turn to search, not the files found as they are spelled.
@@ -130,7 +130,7 @@ fn read_file(path: &str, host: Option<&str>, searches: &Mutex<usize>) -> std::re
             if e.kind() == std::io::ErrorKind::InvalidData { format!("the file is larger than {} MB", MAX_IMAGE_BYTES >> 20) } else { e.to_string() }
         })
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (path, host, searches);
         Err("files are not available on the web".into())
@@ -641,9 +641,9 @@ impl Drop for Decoding<'_> {
 /// How many files are decoded at once: one per processor, at most [`MAX_LOADERS`] (each large
 /// image needs several hundred megabytes while it is decoded) and no more than there are files.
 fn loader_count(files: usize) -> usize {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let processors = std::thread::available_parallelism().map(std::num::NonZero::get).unwrap_or(1);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let processors = 1;
     processors.min(MAX_LOADERS).min(files)
 }

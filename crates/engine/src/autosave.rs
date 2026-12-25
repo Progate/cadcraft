@@ -34,10 +34,10 @@ pub const MAX_SAVETIME: u32 = 600;
 pub const STALE_LOCK_SECS: u64 = 5 * 60;
 /// How a lock file ends when its app holds the system lock on it, so a free lock proves the app
 /// stopped. Older versions write only the process id and never hold one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const LOCK_HELD: &str = " held";
 /// How often a running app refreshes its lock file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const HEARTBEAT_SECS: f64 = 60.0;
 
 static SAVETIME: AtomicU32 = AtomicU32::new(DEFAULT_SAVETIME);
@@ -160,19 +160,19 @@ pub struct Autosaver {
     /// needs it. Ordered, so [`Autosaver::failure`] doesn't change between frames.
     failed: BTreeMap<u64, String>,
     /// Writes in progress; each ends with why its file wasn't written, if it wasn't.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     running: Vec<(u64, std::thread::JoinHandle<std::result::Result<(), String>>)>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     start: std::time::Instant,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     last_beat: Option<f64>,
     /// Who-has-it-open locks of the drawings open from files ([`crate::drawlock`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     drawing_locks: crate::drawlock::Locks,
     /// This app's lock files: one per folder, because SAVEFILEPATH can change while files remain
     /// in the old folder. Each with the file it holds open for the system lock, or `None` where
     /// locks don't work and only the file's age counts.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     locks: Vec<(std::path::PathBuf, Option<std::fs::File>)>,
 }
 
@@ -183,15 +183,15 @@ impl Autosaver {
             docs: HashMap::new(),
             busy: HashSet::new(),
             failed: BTreeMap::new(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             running: Vec::new(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             start: std::time::Instant::now(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             last_beat: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             drawing_locks: crate::drawlock::Locks::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             locks: Vec::new(),
         }
     }
@@ -303,10 +303,10 @@ pub struct Recoverable {
     pub bytes: u64,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use native::*;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod native {
     use std::fs::{File, OpenOptions, TryLockError};
     use std::io::{Read, Write};

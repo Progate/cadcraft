@@ -10,7 +10,7 @@
 //! it. The handle is retained for the whole write, and only its own fresh file is renamed into
 //! place.
 
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use std::fs::{File, OpenOptions, Permissions};
 use std::io::{self, Write};

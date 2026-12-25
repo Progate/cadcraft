@@ -422,7 +422,7 @@ fn kept_contexts(d: &Drawing) -> Vec<(f64, f64)> {
 /// the DWG bridge doesn't convert block reference contexts yet (storytold/craft-libs#2005), and
 /// the flag without them would have AutoCAD scale the reference by the annotation scale once
 /// more. The reference comes back at its own scale; DXF keeps both.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_dwg_save_leaves_the_reference_s_contexts_out() {
     cadcraft_io::dwg_worker::allow_in_process();

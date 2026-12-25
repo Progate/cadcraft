@@ -366,7 +366,7 @@ fn a_chained_loop_is_saved_as_it_was_read() {
 }
 
 #[test]
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 fn a_dwg_edge_path_out_of_order_reads_as_the_outline() {
     cadcraft_io::dwg_worker::allow_in_process();
     let in_order = vertices(&[line(A, B), line(B, C), line(C, D), line(D, A)]);

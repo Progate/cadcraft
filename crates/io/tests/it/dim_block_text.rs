@@ -105,7 +105,7 @@ fn dxf_angular_block_text_keeps_the_decimal_separator() {
     }
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn dwg_angular_block_text_keeps_the_decimal_separator() {
     use std::io::Cursor;
@@ -208,7 +208,7 @@ fn dimpost_reaches_three_point_and_two_line_angular_dimension_blocks() {
     assert_eq!(dxf_block_text(&two_line), "45.0\\U+00B0 m");
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn dwg_angular_block_text_keeps_dimpost() {
     use cadcraft_io::{SaveOptions, Version};
@@ -292,7 +292,7 @@ fn dxf_block_text_keeps_a_percent_before_a_grouped_diameter_sign() {
 
 /// #2854 in a DWG, read with acadrust as other programs read it: the `*D` block's MTEXT has the
 /// override's formatting, in the default version (AC1018) and a recent one.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn dwg_block_text_keeps_the_override_formatting() {
     use acadrust::entities::EntityType;
@@ -334,7 +334,7 @@ fn dxf_block_below_text_reads_back_as_plain_text() {
 }
 
 /// The same in a DWG, read with acadrust as other programs read it.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn dwg_block_below_text_reads_back_as_plain_text() {
     use acadrust::entities::EntityType;

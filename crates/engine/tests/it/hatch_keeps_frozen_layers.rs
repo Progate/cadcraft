@@ -113,7 +113,7 @@ fn the_fill_follows_a_rename_of_the_frozen_layer_and_a_reload() {
     cadcraft_io::dwg_worker::allow_in_process();
     let saved = d.s.doc().unwrap().clone();
     // DWG is not in every build.
-    let dwg = !cfg!(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64")));
+    let dwg = !cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64")));
     for name in ["a.dxf", "a.dwg"].into_iter().take(if dwg { 2 } else { 1 }) {
         let bytes = cadcraft_io::write(&saved, name).unwrap();
         d.s.open_drawing(cadcraft_io::read(&bytes, name).unwrap(), name, None);

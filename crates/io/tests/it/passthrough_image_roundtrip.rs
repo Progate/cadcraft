@@ -220,7 +220,7 @@ fn dxf_polygon_crops_close_once_and_rectangles_keep_two_corners() {
     crop_cases("crop.dxf");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dwg_polygon_crops_keep_the_same_outline_on_both_saves() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -254,7 +254,7 @@ fn image_without_definition_is_still_written() {
     assert_eq!(b.name, "Image");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn image_survives_dwg_save_and_reopen() {
     cadcraft_io::dwg_worker::allow_in_process();

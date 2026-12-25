@@ -1,5 +1,5 @@
 mod acad_interop;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod acis_data_store;
 mod angle_header;
 mod annotative_block_contexts;
@@ -14,7 +14,7 @@ mod attrib_props;
 mod block_expansion;
 mod closed_spline;
 mod codepages;
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod constraint_group_dwg;
 mod dash_controls;
 mod dim_block_resave_roundtrip;
@@ -28,22 +28,22 @@ mod dimstyle_vars_roundtrip;
 mod dimtfill_roundtrip;
 mod drafting_spacing;
 mod dwg_active_layout;
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod dwg_hatch_ellipse;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod dwg_header_vars;
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod dwg_kept_object_versions;
 mod dwg_layout_owner;
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod dwg_polyline_vertex_order;
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod dwg_required_dictionaries;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod dwg_roundtrip_losses;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod dwg_table_cell_height;
-#[cfg(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64")))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64")))]
 mod dwg_unavailable;
 mod dwt_template;
 mod dxf_versions;
@@ -58,7 +58,7 @@ mod entity_props_roundtrip;
 mod exhausted_handseed;
 mod followups_626;
 mod groups_roundtrip;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod handle_exhaustion;
 mod hard_owned_objects_kept;
 mod hatch_assoc_roundtrip;
@@ -74,23 +74,23 @@ mod layout_flags;
 mod layout_limits_roundtrip;
 mod layout_paper_units;
 mod layout_plot_flags;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod layout_plot_settings;
 mod layout_plot_window;
 mod leader_dstyle_overrides;
 mod leader_vertex_elevation;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod low_handseed;
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod ltype_dwg_dash_count;
 mod ltype_element_cap;
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod lwpolyline_vertex_ids;
 mod minsert_marker;
 mod mleader_content;
 mod mleader_roundtrip;
 mod mline_roundtrip;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod model_layout_plot_type;
 mod mtext_background_mask;
 mod mtext_caret_spaces;
@@ -102,9 +102,9 @@ mod mtext_line_spacing;
 mod mtext_relative_height;
 mod multiline_attributes;
 mod named_page_setups;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod ole2frame_roundtrip;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod ole_frame;
 mod paperview_marker;
 mod passthrough_image_roundtrip;
@@ -130,9 +130,9 @@ mod raster_decode;
 mod raster_foreign_files;
 mod region_roundtrip;
 mod registered_applications_kept;
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod registered_proxy;
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod render_settings_version;
 mod roundtrip;
 mod roundtrip_audit;
@@ -159,7 +159,7 @@ mod view_target;
 mod viewport_clip_roundtrip;
 mod viewport_layer_overrides;
 mod viewport_ucs_roundtrip;
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 mod visualstyle_dwg;
 mod vport_circle_sides;
 mod wipeout_frame;

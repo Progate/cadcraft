@@ -61,14 +61,14 @@ pub fn surface_config(vsync: Switch, low_latency: bool) -> egui_wgpu::SurfaceCon
 /// Windows when the surface gets Immediate; Wayland still throttles to the compositor), so a 1000 Hz mouse made the app render ~900 frames per
 /// second and keep a CPU core busy. Waiting out the rest of a short minimum interval adds at most
 /// that interval of input age, far less than a vsync queue.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Clone, Copy, Debug)]
 pub struct FrameCap {
     min: std::time::Duration,
     next: Option<std::time::Instant>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl FrameCap {
     /// At most `max_fps` frames per second.
     pub fn new(max_fps: u32) -> Self {
@@ -1011,7 +1011,7 @@ mod tests {
         assert_eq!(surface_config(Switch::Default, true).desired_maximum_frame_latency, Some(1));
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn frame_cap_waits_out_the_minimum_interval_only() {
         use std::time::{Duration, Instant};

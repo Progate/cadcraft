@@ -193,7 +193,7 @@ pub(crate) fn build_space_within(
         // A layout's paper-space viewport (id 1) freezes layers for the layout's own objects, as
         // a floating viewport freezes them for the model it shows.
         let paper_frozen = if paper { main_viewport_frozen(store) } else { Vec::new() };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if !paper && !plotting && b.styles.is_none() && store.len() >= 2 * PARALLEL_CHUNK {
             build_parallel(&mut b, d, &store.iter().collect::<Vec<_>>());
             b.list.dash_elements = dashes.load(std::sync::atomic::Ordering::Relaxed);
@@ -290,7 +290,7 @@ enum VertRole {
 }
 
 /// Top-level entities per task when a display list is built on all cores.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const PARALLEL_CHUNK: usize = 256;
 
 /// Build model space for the screen on all cores: the entities are split into chunks built
@@ -300,7 +300,7 @@ pub(crate) const PARALLEL_CHUNK: usize = 256;
 /// [`crate::rebuild_changed`]); one core made both slow on real drawings. Plots, layouts and plot
 /// styles keep the one-thread path (they run once, and their pens and per-primitive layers are
 /// built along the way).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn build_parallel(b: &mut Builder, d: &Drawing, ents: &[&std::sync::Arc<Entity>]) {
     use rayon::prelude::*;
     let budget = std::sync::atomic::AtomicUsize::new(0);
@@ -370,12 +370,12 @@ pub(crate) fn build_model_objects(d: &Drawing, ents: &[&std::sync::Arc<Entity>],
         fade: fade.as_ref(),
         ole_keys: Default::default(),
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let parallel = ents.len() >= 2 * PARALLEL_CHUNK;
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let parallel = false;
     if parallel {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         build_parallel(&mut b, d, ents);
     } else {
         for e in ents {

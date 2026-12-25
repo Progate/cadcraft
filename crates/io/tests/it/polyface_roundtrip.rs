@@ -54,7 +54,7 @@ fn polyface_mesh_round_trips_through_dxf_and_dwg() {
     let text = write_dxf(&d);
     assert!(text.contains("AcDbPolyFaceMesh") && text.contains("AcDbFaceRecord"));
     assert_eq!(mesh(&read_dxf(text.as_bytes()).unwrap()), expected());
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let dwg = cadcraft_io::write(&d, "x.dwg").unwrap();
         assert_eq!(mesh(&cadcraft_io::read(&dwg, "x.dwg").unwrap()), expected());

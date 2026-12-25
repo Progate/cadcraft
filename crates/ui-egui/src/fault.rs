@@ -82,7 +82,7 @@ impl CadApp {
         fault.last_ms = now;
         fault.broken = fault.strikes >= MAX_STRIKES;
         log::error!("the interface panicked: {message}");
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(saver) = &mut self.autosave {
             let session = &self.session;
             // The save is the point of being here: a panic inside it must not end the app either.
@@ -158,17 +158,17 @@ fn saved_text(autosaved: usize) -> String {
 fn details(ui: &mut egui::Ui, t: Tokens, message: &str) {
     ui.collapsing("Details", |ui| {
         ui.label(RichText::new(message).color(t.text_dim).monospace());
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(path) = report::last() {
             ui.label(RichText::new(format!("Report: {}", path.display())).color(t.text_dim).monospace());
         }
     });
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use report::install_report_hook;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod report {
     use std::fmt::Write as _;
     use std::panic::PanicHookInfo;

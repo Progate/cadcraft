@@ -56,7 +56,7 @@ fn dxf_preserves_leader_vertex_elevations() -> TestResult {
     Ok(())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dwg_preserves_leader_vertex_elevations() -> TestResult {
     cadcraft_io::dwg_worker::allow_in_process();

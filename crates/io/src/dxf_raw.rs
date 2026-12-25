@@ -381,12 +381,12 @@ fn entity_extras(records: &[&ReadRec<'_>], ents: &HashMap<Handle, bool>, kept: &
         let rest = (!x.is_empty()).then(|| Box::new(x));
         (!xdata.is_empty() || rest.is_some()).then_some(EntityExtra { handle, xdata, rest })
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         use rayon::prelude::*;
         records.par_iter().with_min_len(PARALLEL_RECORDS).filter_map(one).collect()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         records.iter().filter_map(one).collect()
     }
@@ -394,7 +394,7 @@ fn entity_extras(records: &[&ReadRec<'_>], ents: &HashMap<Handle, bool>, kept: &
 
 /// Records [`entity_extras`] reads on one thread at least: fewer cost more to hand out than to read.
 /// Tests use it on every target, to size a run that is read on several threads where there are.
-#[cfg(any(test, not(target_arch = "wasm32")))]
+#[cfg(any(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 const PARALLEL_RECORDS: usize = 512;
 
 /// The groups of an entity's AcDbEntity subclass (after `100 AcDbEntity`, up to the next `100`).

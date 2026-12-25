@@ -1,5 +1,5 @@
 //! Reopening a path selects the existing drawing, preserving edits, even across Finder events.
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use cadcraft_engine::Session;
 use cadcraft_engine::cmd::file::{IoHooks, set_io};

@@ -174,7 +174,7 @@ fn hidden_layers(d: &Drawing) -> impl Iterator<Item = &str> {
 /// in a bulk-loaded tree (#2468), and picking is outside the command guard, so that panic would end
 /// the app. The web build can't catch a panic, so it always bulk-loads.
 fn patch_tree(tree: &RTree<Item>, removed: impl Iterator<Item = Item>, inserted: impl Iterator<Item = Item>) -> Option<RTree<Item>> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -488,7 +488,7 @@ fn wait_for_build(d: &Drawing, store: &EntityStore) {
 /// drawing meanwhile ([`forget_closed`]) forgets the build, and its index isn't kept; so does a
 /// build of the same store in another context (the drawing changed since it started), which this
 /// one supersedes. Returns the thread, which gives the index it kept (tests wait for it).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn warm(d: &Arc<Drawing>) -> Option<std::thread::JoinHandle<std::sync::Weak<SpatialIndex>>> {
     /// Ends the build however its thread does (a panic included): forgets it, then wakes whoever
     /// waits, who builds the index when there is none.
@@ -542,7 +542,7 @@ pub fn warm(d: &Arc<Drawing>) -> Option<std::thread::JoinHandle<std::sync::Weak<
 
 /// Forgets the builds under way of the index of `store`, a model space the drawing no longer has
 /// (opening changed it): their indexes aren't kept ([`warm`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn forget_builds_of(store: &EntityStore) {
     BUILDING.lock().unwrap_or_else(std::sync::PoisonError::into_inner).retain(|b| !b.store.same_as(store));
 }

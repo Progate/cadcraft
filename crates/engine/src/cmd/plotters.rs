@@ -62,7 +62,7 @@ impl PlotterStore {
     }
 
     /// The `plotters` folder of the CADCraft settings directory ([`crate::settings_dir::current`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn settings_folder() -> PlotterStore {
         fn dir() -> std::result::Result<std::path::PathBuf, String> {
             crate::settings_dir::current()
@@ -119,11 +119,11 @@ impl PlotterStore {
 
 fn store() -> PlotterStore {
     *STORE.get_or_init(|| {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             PlotterStore::settings_folder()
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             PlotterStore::memory()
         }
@@ -164,7 +164,7 @@ pub const MAX_COPIES: u64 = 999;
 /// listing finishes there are none; [`system_printers_pending`] says one is under way.
 fn system_printers() -> Vec<PlotterConfig> {
     let Some(h) = PRINTERS.get() else { return Vec::new() };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let mut c = printer_cache();
         // One listing at a time: one that never ends (a spooler that never answers) is no longer
@@ -184,22 +184,22 @@ fn system_printers() -> Vec<PlotterConfig> {
         }
         c.list.clone()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         (h.list)().into_iter().filter(|p| p.system && !is_builtin(&p.name)).collect()
     }
 }
 
 /// How long a printer list is used before the system is asked again.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const PRINTERS_TTL: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// How long a listing may run before it is no longer waited for (see [`system_printers`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const PRINTERS_STUCK: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// The last printer list, when it was made, and when a listing under way started.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[derive(Default)]
 struct PrinterCache {
     list: Vec<PlotterConfig>,
@@ -207,7 +207,7 @@ struct PrinterCache {
     listing: Option<std::time::Instant>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn printer_cache() -> std::sync::MutexGuard<'static, PrinterCache> {
     static CACHE: OnceLock<Mutex<PrinterCache>> = OnceLock::new();
     CACHE.get_or_init(Mutex::default).lock().unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -215,11 +215,11 @@ fn printer_cache() -> std::sync::MutexGuard<'static, PrinterCache> {
 
 /// Whether the system printers are being listed (a dialog showing devices redraws when it ends).
 pub fn system_printers_pending() -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         PRINTERS.get().is_some() && printer_cache().listing.is_some_and(|at| at.elapsed() < PRINTERS_STUCK)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     false
 }
 
@@ -232,12 +232,12 @@ fn system_printer(name: &str) -> Option<PlotterConfig> {
     if let Some(p) = find(system_printers()) {
         return Some(p);
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         wait_for_printers();
         find(printer_cache().list.clone())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     None
 }
 
@@ -245,7 +245,7 @@ fn system_printer(name: &str) -> Option<PlotterConfig> {
 /// list is old: for commands that report the devices, not for dialogs drawing them.
 fn wait_for_printers() {
     let _ = system_printers();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let start = std::time::Instant::now();
         while system_printers_pending() && start.elapsed() < PRINTERS_WAIT {
@@ -271,11 +271,11 @@ pub(crate) fn named_device(name: &str) -> Option<PlotterConfig> {
     // No device, a built-in one, or printers listed once already (a later listing only refreshes
     // them): nothing to wait for.
     let listed = || {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             printer_cache().at.is_some()
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         true
     };
     if !(n.is_empty() || n.eq_ignore_ascii_case(NO_DEVICE) || BUILTIN.iter().any(|(b, _, _)| b.eq_ignore_ascii_case(n)) || listed()) {
@@ -287,7 +287,7 @@ pub(crate) fn named_device(name: &str) -> Option<PlotterConfig> {
 }
 
 /// Longest a plot waits for the system printers to be listed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const PRINTERS_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// Print `pdf` on the system printer `printer`; returns the job id.
@@ -1013,13 +1013,13 @@ fn run_plottermanager(_s: &mut Session, p: &Value) -> Result<Value> {
             match str_param(p, "path") {
                 None => Ok(json!({ "name": name, "text": text })),
                 Some(_path) => {
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     {
                         crate::file_access::check_write(_path).map_err(|e| bad(cmd, e))?;
                         std::fs::write(_path, &text).map_err(|e| bad(cmd, format!("{_path}: {e}")))?;
                         Ok(json!({ "name": name, "path": _path }))
                     }
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     Err(bad(cmd, "paths are not available on the web; omit `path` to get the file as `text`"))
                 }
             }

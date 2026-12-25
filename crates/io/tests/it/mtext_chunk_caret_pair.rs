@@ -28,7 +28,7 @@ fn cases() -> Vec<String> {
     vec![format!("{a}\nB"), format!("{a}\tB"), format!("{a}^C"), format!("{}\nB", "A".repeat(499))]
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_caret_pair_at_the_chunk_cut_survives_dwg() -> TestResult {
     cadcraft_io::dwg_worker::allow_in_process();

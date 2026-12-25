@@ -61,7 +61,7 @@ fn run_wblock(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 fn run_dash_wblock(s: &mut Session, p: &Value) -> Result<Value> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Err(bad("-wblock", NO_FILES));
     }
     let path = str_param(p, "path").ok_or_else(|| bad("-wblock", "`path` is required"))?.to_string();
@@ -133,12 +133,12 @@ fn write(s: &Session, cmd: &str, path: &str, what: Source) -> Result<(usize, usi
     let hooks = super::super::file::io().ok_or_else(|| bad(cmd, "file formats are not available in this build"))?;
     let bytes = (hooks.write)(&d, path).map_err(|e| bad(cmd, e))?;
     // Through a temporary file, as SAVE writes, so a failed write keeps the file it replaces.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     crate::file_access::check_write(path).map_err(|e| bad(cmd, e))?;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     crate::atomic_write::write_atomic_making_folders(std::path::Path::new(path), &bytes).map_err(|e| bad(cmd, format!("{path}: {e}")))?;
     // The web build has no file system: hand the file to the browser as a download, as EXPORT and SAVE do.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     super::super::exchange::deliver_file(cmd, path, &bytes, super::super::file::deliver())?;
     // The written drawing's own version: the writer is given no other.
     let version = own_version(&d, path);
@@ -254,13 +254,13 @@ fn output_path(typed: &str) -> String {
 
 /// Whether a file is there to replace; the web has no file system.
 fn exists(path: &str) -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // Outside the automation roots the answer would say whether a file is there; the write
         // that follows is refused anyway.
         crate::file_access::check_write(path).is_ok() && std::path::Path::new(path).exists()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = path;
         false
@@ -301,7 +301,7 @@ impl Interactive for DashWblockM {
         "WBLOCK"
     }
     fn begin(&mut self, s: &mut Session) -> Result<Step> {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             s.echo(format!("-WBLOCK: {NO_FILES}."));
             return Ok(Step::Cancel);
         }

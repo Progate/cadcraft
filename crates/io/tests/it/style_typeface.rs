@@ -28,7 +28,7 @@ fn style_without_a_font_file_uses_the_xdata_typeface() {
 
 /// The height last used with a style (42) is the style's own data, apart from its fixed height (40):
 /// saving keeps it, in DXF and through DWG (#4375).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_styles_last_height_is_saved_as_read() {
     cadcraft_io::dwg_worker::allow_in_process();

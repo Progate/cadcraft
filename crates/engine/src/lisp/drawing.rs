@@ -2385,7 +2385,7 @@ fn read_module(paths: impl Iterator<Item = std::path::PathBuf>) -> Option<String
 ///
 /// Where a folder holds more than one spelling that matches, the smallest name wins, so the answer
 /// does not depend on directory order.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn resolve_name_ignoring_case(path: &std::path::Path) -> Option<std::path::PathBuf> {
     let wanted = path.file_name()?.to_str()?.to_lowercase();
     let dir = match path.parent() {
@@ -2414,12 +2414,12 @@ fn resolve_name_ignoring_case(path: &std::path::Path) -> Option<std::path::PathB
 }
 
 /// The web has no file system for path lookup.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn resolve_name_ignoring_case(_path: &std::path::Path) -> Option<std::path::PathBuf> {
     None
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod case_lookup_tests {
     use super::resolve_name_ignoring_case;
     use crate::file_access::{AutomationRoots, confine};

@@ -94,7 +94,7 @@ fn not_saved(r: &Value) -> Value {
 /// fixed-layout records and counts them) and of a DXF of 2013 or later (#4785), and
 /// reported there; other files keep it and no save warns about it.
 #[test]
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 fn legacy_visualstyles_are_reported_where_the_file_leaves_them_out() {
     install();
     cadcraft_io::dwg_worker::allow_in_process();
@@ -128,7 +128,7 @@ fn legacy_visualstyles_are_reported_where_the_file_leaves_them_out() {
 /// A linetype with more dash elements than a DWG counts is saved with its first 255, and each
 /// way of writing a DWG says so in one note (#1923, F-05); a DXF keeps it whole and says nothing.
 #[test]
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 fn a_dwg_save_notes_the_linetypes_it_cuts() {
     use cadcraft_engine::doc::{Common, DashElement, EntityKind, Line, Linetype, Space};
     use cadcraft_engine::geom::Vec3;

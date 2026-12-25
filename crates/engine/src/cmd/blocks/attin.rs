@@ -194,7 +194,7 @@ fn source(p: &Value) -> Result<String> {
     read_file(path)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_file(path: &str) -> Result<String> {
     crate::file_access::check_read(path).map_err(|e| bad("attin", e))?;
     let bytes = crate::capped_read::read_capped(std::path::Path::new(path), MAX_BYTES).map_err(|e| bad("attin", format!("{path}: {e}")))?;
@@ -204,7 +204,7 @@ fn read_file(path: &str) -> Result<String> {
 /// The text of a file's bytes: UTF-16 when they start with its byte order mark (what a spreadsheet
 /// saves as "Unicode text"), UTF-8 otherwise. Nothing is guessed and nothing is replaced: bytes
 /// that are not valid text in that encoding are an error, so no value is written back damaged.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn decode(bytes: &[u8]) -> std::result::Result<String, &'static str> {
     let (rest, unit): (&[u8], fn([u8; 2]) -> u16) = match bytes {
         [0xFF, 0xFE, rest @ ..] => (rest, u16::from_le_bytes),
@@ -218,7 +218,7 @@ fn decode(bytes: &[u8]) -> std::result::Result<String, &'static str> {
     char::decode_utf16(units.iter().map(|&u| unit(u))).collect::<std::result::Result<String, _>>().map_err(|_| "not UTF-16 text")
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_file(_path: &str) -> Result<String> {
     Err(bad("attin", "paths are not available on the web; pass the file's contents as `text`"))
 }

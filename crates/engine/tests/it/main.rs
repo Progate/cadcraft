@@ -247,7 +247,7 @@ mod revcloud_recognised;
 mod room_tag;
 mod rotate_reference;
 mod rotation_grip_input;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod save_changed_on_disk;
 mod save_keeps_view;
 mod scale_drag_relative;

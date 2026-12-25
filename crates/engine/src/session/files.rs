@@ -37,7 +37,7 @@ impl Session {
         // The first pick or snap in a large drawing found no spatial index and built it then,
         // freezing the window for a second or more: start it now, beside the rest of opening
         // (measuring the extents below) and the first frames (#1087).
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let _ = crate::spatial::warm(&st.doc);
         // The view the file was saved at is the one every other reader opens on. Fitting the
         // extents instead showed a drawing whose extents are dominated by far-off geometry at a

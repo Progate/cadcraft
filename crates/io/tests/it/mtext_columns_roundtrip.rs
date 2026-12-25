@@ -450,12 +450,12 @@ fn saved(d: &Drawing, name: &str, version: Version) -> Drawing {
 /// The files the tests save: DWG doesn't exist on every target.
 fn formats() -> Vec<(&'static str, Version)> {
     let dxf = [Version::R2000, Version::R2010, Version::R2018].map(|v| ("a.dxf", v));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         cadcraft_io::dwg_worker::allow_in_process();
         dxf.into_iter().chain(Version::ALL.map(|v| ("a.dwg", v))).collect()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     dxf.to_vec()
 }
 

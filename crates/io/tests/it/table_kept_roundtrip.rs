@@ -528,7 +528,7 @@ fn two_tables_naming_one_block_are_rebuilt() {
 }
 
 #[test]
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 fn unedited_table_keeps_its_block_through_a_dwg_save() {
     // The DWG writer models the table entity itself (its flags and cell alignment are not among
     // what it holds), but the display block is the file's own.

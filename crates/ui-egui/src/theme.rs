@@ -355,12 +355,12 @@ pub fn ui_fonts() -> craft_ui::fonts::UiFonts<'static> {
 
 /// Registers the fetcher used by the web build's on-demand interface font stack
 /// (`served_faces`). Call before the first frame.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn set_font_fetcher(fetcher: std::sync::Arc<dyn craft_ui::fonts::FontFetcher>) {
     let _ = WEB_FONT_FETCHER.set(fetcher);
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 static WEB_FONT_FETCHER: std::sync::OnceLock<std::sync::Arc<dyn craft_ui::fonts::FontFetcher>> = std::sync::OnceLock::new();
 
 fn craft_embedded_faces() -> &'static [craft_ui::fonts::EmbeddedFace] {
@@ -370,7 +370,7 @@ fn craft_embedded_faces() -> &'static [craft_ui::fonts::EmbeddedFace] {
     })
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn web_ui_fonts<'a>(
     language: &str,
     served: &'a [craft_fonts_build::ServedFace],
@@ -390,9 +390,9 @@ fn web_ui_fonts<'a>(
 /// Builds the font stack with the system UI face first in Proportional when available.
 /// Monospace keeps Hack first, followed by the same system face.
 fn build_font_stack(language: &str) -> craft_ui::fonts::Stack {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let mut stack = web_ui_fonts(language, cadcraft_fonts::SERVED_FONTS, WEB_FONT_FETCHER.get().cloned()).stack();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let mut stack = ui_fonts().ui_language(language).stack();
     let defaults = craft_ui::fonts::deflated_default_definitions();
     let proportional = craft_ui::fonts::FontRef::proportional();
@@ -414,7 +414,7 @@ fn build_font_stack(language: &str) -> craft_ui::fonts::Stack {
             }
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         if let Some(data) = system_ui_font(language) {
             let mono_at = stack.chain(&monospace).iter().position(|n| n == "Hack").map_or(0, |i| i + 1);
@@ -483,14 +483,14 @@ fn build_font_stack(language: &str) -> craft_ui::fonts::Stack {
 pub fn install_fonts(ctx: &egui::Context, language: &str) {
     crate::mtext_editor::install_diameter_glyph(ctx);
     build_font_stack(language).install(ctx);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let candidates: std::sync::Arc<dyn craft_ui::fonts::FontCandidates> = std::sync::Arc::new(craft_ui::fonts::SystemCandidates);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let candidates: std::sync::Arc<dyn craft_ui::fonts::FontCandidates> = std::sync::Arc::new(craft_ui::fonts::NoCandidates);
     craft_ui::fonts::OnDemandFonts::new(candidates, craft_ui::fonts::han_for_locale(language, None)).install(ctx);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn system_ui_font(language: &str) -> Option<egui::FontData> {
     if language == "vi" {
         vietnamese_font().and_then(cached_font_data)
@@ -501,7 +501,7 @@ fn system_ui_font(language: &str) -> Option<egui::FontData> {
 
 /// The face data of the font file at `path`, read once: [`install_fonts`] runs on the UI thread at
 /// every language or font-table change, and must not read the same font files again each time.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn cached_font_data(path: &std::path::Path) -> Option<egui::FontData> {
     type Cache = std::collections::HashMap<std::path::PathBuf, Option<std::sync::Arc<Vec<u8>>>>;
     static READ: std::sync::Mutex<Option<Cache>> = std::sync::Mutex::new(None);
@@ -516,7 +516,7 @@ fn cached_font_data(path: &std::path::Path) -> Option<egui::FontData> {
 
 /// The system interface fonts [`install_fonts`] looks for, in order; it loads the first installed
 /// one ahead of egui's bundled faces.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn system_ui_candidates() -> &'static [&'static str] {
     if cfg!(target_os = "macos") {
         &["/System/Library/Fonts/SFNS.ttf", "/System/Library/Fonts/Helvetica.ttc", "/Library/Fonts/Arial.ttf"]
@@ -535,7 +535,7 @@ fn system_ui_candidates() -> &'static [&'static str] {
 /// The first of the `installed` interface fonts (see [`installed`]: the candidates' own paths,
 /// then the same files found elsewhere) that, for the Vietnamese interface, has the Vietnamese
 /// letters: the system interface font [`install_fonts`] loads ahead of egui's faces.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn ui_font_choice(
     installed: impl IntoIterator<Item = std::path::PathBuf>,
     vietnamese: bool,
@@ -546,7 +546,7 @@ fn ui_font_choice(
 
 /// Whether `face` has every letter Vietnamese adds to Latin: the tone-marked vowels of Latin
 /// Extended Additional (U+1EA0–U+1EF9), and ơ, ư, đ.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn covers_vietnamese(face: &cadcraft_fonts::ttf::Face) -> bool {
     ('\u{1ea0}'..='\u{1ef9}').chain(['ơ', 'Ơ', 'ư', 'Ư', 'đ', 'Đ']).all(|c| face.has_glyph(c))
 }
@@ -556,7 +556,7 @@ fn covers_vietnamese(face: &cadcraft_fonts::ttf::Face) -> bool {
 /// Segoe UI, Arial, SF, DejaVu Sans and Noto Sans do; egui's bundled faces stop at Latin
 /// Extended-A, so without one the interface stays English (as the web build does). Checked once.
 pub fn vietnamese_font() -> Option<&'static std::path::Path> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         static FOUND: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
         FOUND
@@ -570,7 +570,7 @@ pub fn vietnamese_font() -> Option<&'static std::path::Path> {
             })
             .as_deref()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     None
 }
 
@@ -578,12 +578,12 @@ pub fn vietnamese_font() -> Option<&'static std::path::Path> {
 /// picker): the Vietnamese interface with [`vietnamese_font`], any other when the system interface
 /// font it loads is that one.
 pub fn shows_vietnamese(language: &str) -> bool {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let loaded = || ui_font_choice(installed(system_ui_candidates()), false, |_| true);
         vietnamese_font().is_some_and(|v| language == "vi" || loaded().is_some_and(|p| p == v))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = language;
         false
@@ -596,18 +596,18 @@ const MAX_UI_FONT_BYTES: u64 = 96 * 1024 * 1024;
 /// Whether `path` is a font file [`read_capped`] can take: it opens and holds 1 byte to
 /// [`MAX_UI_FONT_BYTES`]. The font finders keep the first candidate that passes, so an empty,
 /// oversized or unreadable one doesn't hide the readable ones after it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn openable(path: &std::path::Path) -> bool {
     std::fs::File::open(path).and_then(|f| f.metadata()).is_ok_and(|m| m.is_file() && m.len() > 0 && m.len() <= MAX_UI_FONT_BYTES)
 }
 
 /// The first of `candidates` ([`installed`]) that is [`openable`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn first_font(candidates: &[&str]) -> Option<std::path::PathBuf> {
     installed(candidates).find(|p| openable(p))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_capped(path: &std::path::Path, max: u64) -> Option<Vec<u8>> {
     use std::io::Read as _;
     let file = std::fs::File::open(path).ok()?;
@@ -625,7 +625,7 @@ fn read_capped(path: &std::path::Path, max: u64) -> Option<Vec<u8>> {
 /// common packages put fonts), then the files with the same stems wherever the system keeps its
 /// fonts (NixOS, Guix and Flatpak keep them outside /usr/share/fonts; the fonts crate looks where
 /// fontconfig does, #674).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn installed<'a>(candidates: &'a [&'a str]) -> impl Iterator<Item = std::path::PathBuf> + 'a {
     // The usual places first: the font database is only asked when a caller needs more than they
     // hold, because its first use walks every font directory on the machine.
@@ -646,7 +646,7 @@ fn installed<'a>(candidates: &'a [&'a str]) -> impl Iterator<Item = std::path::P
 /// An installed font with Chinese characters, for the Chinese interface; fonts are never bundled
 /// (only looked for where the OS or common packages put them). Checked once.
 pub fn cjk_font() -> Option<&'static std::path::Path> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         static FOUND: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
         FOUND
@@ -672,14 +672,14 @@ pub fn cjk_font() -> Option<&'static std::path::Path> {
             })
             .as_deref()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     None
 }
 
 /// An installed font with Arabic glyphs, for the العربية interface; fonts are never bundled
 /// (only looked for where the OS or common packages put them). Checked once.
 pub fn arabic_font() -> Option<&'static std::path::Path> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         static FOUND: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
         FOUND
@@ -715,12 +715,12 @@ pub fn arabic_font() -> Option<&'static std::path::Path> {
             })
             .as_deref()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     None
 }
 
 /// The Hebrew letters the עברית interface shows: its catalog and its own name.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn hebrew_letters() -> &'static std::collections::BTreeSet<char> {
     static LETTERS: std::sync::OnceLock<std::collections::BTreeSet<char>> = std::sync::OnceLock::new();
     LETTERS.get_or_init(|| {
@@ -737,18 +737,18 @@ fn hebrew_letters() -> &'static std::collections::BTreeSet<char> {
 
 /// Whether `face` has every Hebrew letter the עברית interface shows (rejects malformed fonts and
 /// Latin-only faces).
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn covers_hebrew(face: &cadcraft_fonts::ttf::Face) -> bool {
     hebrew_letters().iter().all(|c| face.has_glyph(*c))
 }
 
 /// The first face of a font file (the one egui uses) when it covers the עברית interface.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn hebrew_face(bytes: std::sync::Arc<Vec<u8>>) -> Option<cadcraft_fonts::ttf::Face> {
     cadcraft_fonts::ttf::faces(&bytes).into_iter().find(covers_hebrew)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn first_hebrew_face(paths: impl IntoIterator<Item = std::path::PathBuf>, max_bytes: u64) -> Option<cadcraft_fonts::ttf::Face> {
     paths.into_iter().find_map(|p| read_capped(&p, max_bytes).and_then(|bytes| hebrew_face(std::sync::Arc::new(bytes))))
 }
@@ -757,7 +757,7 @@ fn first_hebrew_face(paths: impl IntoIterator<Item = std::path::PathBuf>, max_by
 /// (only looked for where the OS or common packages put them). Caches the validated face so
 /// capability checks (`can_show("he")`) and `install_fonts` observe the exact same font data.
 pub fn hebrew_font() -> Option<&'static cadcraft_fonts::ttf::Face> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         static FOUND: std::sync::OnceLock<Option<cadcraft_fonts::ttf::Face>> = std::sync::OnceLock::new();
         FOUND
@@ -792,12 +792,12 @@ pub fn hebrew_font() -> Option<&'static cadcraft_fonts::ttf::Face> {
             })
             .as_ref()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     None
 }
 
 /// The Tamil letters the Tamil interface shows: its catalog and its own name.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn tamil_letters() -> &'static std::collections::BTreeSet<char> {
     static LETTERS: std::sync::OnceLock<std::collections::BTreeSet<char>> = std::sync::OnceLock::new();
     LETTERS.get_or_init(|| {
@@ -814,7 +814,7 @@ fn tamil_letters() -> &'static std::collections::BTreeSet<char> {
 
 /// Whether `face` has every Tamil letter the Tamil interface shows (rejects malformed fonts and
 /// faces without Tamil).
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn covers_tamil(face: &cadcraft_fonts::ttf::Face) -> bool {
     tamil_letters().iter().all(|c| face.has_glyph(*c))
 }
@@ -823,7 +823,7 @@ fn covers_tamil(face: &cadcraft_fonts::ttf::Face) -> bool {
 /// (only looked for where the OS or common packages put them). The file's first face, the one
 /// egui uses, must have every Tamil letter the interface shows. Checked once.
 pub fn tamil_font() -> Option<&'static std::path::Path> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         static FOUND: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
         FOUND
@@ -863,7 +863,7 @@ pub fn tamil_font() -> Option<&'static std::path::Path> {
             })
             .as_deref()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     None
 }
 
@@ -875,7 +875,7 @@ pub fn shows_tamil(language: &str) -> bool {
 
 /// The Bangla letters the Bangla interface shows: its catalog, its own name and the danda (।),
 /// which Unicode keeps in the Devanagari block.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn bangla_letters() -> &'static std::collections::BTreeSet<char> {
     static LETTERS: std::sync::OnceLock<std::collections::BTreeSet<char>> = std::sync::OnceLock::new();
     LETTERS.get_or_init(|| {
@@ -892,7 +892,7 @@ fn bangla_letters() -> &'static std::collections::BTreeSet<char> {
 
 /// Whether `face` has every Bangla letter the Bangla interface shows (rejects malformed fonts and
 /// faces without Bangla).
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn covers_bangla(face: &cadcraft_fonts::ttf::Face) -> bool {
     bangla_letters().iter().all(|c| face.has_glyph(*c))
 }
@@ -900,7 +900,7 @@ fn covers_bangla(face: &cadcraft_fonts::ttf::Face) -> bool {
 /// An installed font with the Bangla letters, for the বাংলা interface, checked as [`tamil_font`] is
 /// and looked for wherever the system keeps its fonts, the user's own included. Checked once.
 pub fn bangla_font() -> Option<&'static std::path::Path> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         static FOUND: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
         FOUND
@@ -933,7 +933,7 @@ pub fn bangla_font() -> Option<&'static std::path::Path> {
             })
             .as_deref()
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     None
 }
 
@@ -974,7 +974,7 @@ fn korean_face(bytes: std::sync::Arc<Vec<u8>>) -> Option<cadcraft_fonts::ttf::Fa
 pub fn cjk_covers_hangul() -> bool {
     static COVERS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *COVERS.get_or_init(|| {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             // egui uses a collection's first face, and each letter from the first font with it.
             let first_covers = |p: &std::path::Path| {
@@ -1010,7 +1010,7 @@ pub fn korean_font() -> Option<&'static cadcraft_fonts::ttf::Face> {
                     return Some(face);
                 }
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 let candidates: &[&str] = if cfg!(target_os = "macos") {
                     &[
@@ -1140,7 +1140,7 @@ mod tests {
 
     /// An empty font file found first doesn't hide a readable one after it: the CJK, Arabic and
     /// Japanese fonts are kept only when [`super::read_capped`] can take them.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn an_unreadable_first_candidate_does_not_hide_the_next() {
         let dir = std::env::temp_dir().join(format!("cadcraft-theme-fonts-{}", std::process::id()));
@@ -1387,7 +1387,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn hebrew_font_rejects_invalid_or_glyphless_files_and_keeps_usable_face() {
         let latin_only = egui::FontDefinitions::default().font_data["Hack"].font.as_ref().as_ref().to_vec();
@@ -1476,9 +1476,9 @@ mod tests {
             let stack = super::build_font_stack(language);
             let prop_chain = stack.chain(&prop);
             let mono_chain = stack.chain(&mono);
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             let has_system_face = super::system_ui_font(language).is_some();
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             let has_system_face = false;
             let primary_prop = if has_system_face { "system-ui" } else { "Inter-Regular" };
             assert_eq!(prop_chain.first().map(String::as_str), Some(primary_prop), "{language}: {prop_chain:?}");

@@ -554,7 +554,7 @@ pub(crate) fn cancel_all(app: &mut CadApp) {
 /// still reach their timeout (a documented limitation, not a success path).
 pub(crate) fn request_hidden_paint(app: &CadApp, ctx: &egui::Context) {
     if app.shots.has_unissued() {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         ctx.send_viewport_cmd(egui::ViewportCommand::RequestPaintWhileHidden);
         ctx.request_repaint();
     }

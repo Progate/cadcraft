@@ -153,7 +153,7 @@ fn exact_rgb_tables_are_written_as_a_newer_payload_version() {
     assert!(text[first..second].contains("monochrome.ctb") && !text[first..second].contains("grayscale.ctb"));
     assert_eq!(read_dxf(text.as_bytes()).unwrap().plot_style_tables, d.plot_style_tables);
     // The DWG bridge is unavailable on wasm and FreeBSD ARM64.
-    if cfg!(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64")))) {
+    if cfg!(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64")))) {
         cadcraft_io::dwg_worker::allow_in_process();
         let dwg = cadcraft_io::write(&d, "x.dwg").unwrap();
         assert_eq!(cadcraft_io::read(&dwg, "x.dwg").unwrap().plot_style_tables, d.plot_style_tables);

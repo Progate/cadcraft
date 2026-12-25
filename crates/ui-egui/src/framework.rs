@@ -29,11 +29,11 @@ use crate::options::INTERFACE_SCALES;
 
 /// Each pass of the root window, first in `App::ui`: hands the runtime the native window it answers the hit test of
 /// (Windows) and fits the window to its monitor once.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use craft_ui::shell::embed::before_ui;
 
 /// The override variable's prefix: `CADCRAFT_TITLEBAR`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const PREFIX: craft_window::Prefix = craft_window::Prefix::new("CADCRAFT");
 
 /// The scripts of the interface languages, for the font stack.
@@ -56,7 +56,7 @@ fn install_with(ctx: &egui::Context, shell: ShellInfo, windows: Arc<dyn WindowSy
 /// Who draws the main window's frame, decided once before the window opens: on macOS the traffic lights sit over
 /// CADCraft's title row (a full-size content view with a hidden title), elsewhere the system draws the frame.
 /// `CADCRAFT_TITLEBAR=system` keeps the macOS title bar. `None` where the system decides alone.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn frame_decision(forced_x11: bool) -> Option<Decision> {
     use craft_host::target::Backend;
     let backend = if forced_x11 { Backend::X11 } else { Backend::from_env() };
@@ -65,7 +65,7 @@ pub fn frame_decision(forced_x11: bool) -> Option<Decision> {
 
 /// Installs the runtime on the desktop window's context, once, before the first pass. `forced_x11` when the app
 /// opens its window through XWayland; `frame` is [`frame_decision`]'s.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn install(ctx: &egui::Context, forced_x11: bool, frame: Option<Decision>) -> Result<(), String> {
     use craft_host::target::Backend;
     let backend = if forced_x11 { Backend::X11 } else { Backend::from_env() };
@@ -160,7 +160,7 @@ impl CadApp {
     /// these keys to a command. A shortcut being recorded gets them, and in the browser they zoom the page.
     pub(crate) fn zoom_keys(&mut self, ctx: &egui::Context, viewport: ViewportId) {
         use egui::gui_zoom::kb_shortcuts::{ZOOM_IN, ZOOM_IN_SECONDARY, ZOOM_OUT, ZOOM_RESET};
-        if cfg!(target_arch = "wasm32") || crate::keys::recording(ctx) {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || crate::keys::recording(ctx) {
             return;
         }
         let (smallest, largest) = (*INTERFACE_SCALES.start(), *INTERFACE_SCALES.end());

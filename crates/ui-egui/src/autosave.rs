@@ -61,7 +61,7 @@ pub struct Recovery {
 impl CadApp {
     /// Turn autosave on (desktop). Files go to SAVEFILEPATH, or to `default_dir` when it isn't
     /// set; files a crashed app left there are listed for Drawing Recovery.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn enable_autosave(&mut self, default_dir: &std::path::Path) {
         if autosave::savefilepath().is_empty() {
             autosave::set_savefilepath(&default_dir.to_string_lossy());
@@ -94,7 +94,7 @@ impl CadApp {
     pub fn discard_item(&mut self, i: usize) {
         if i < self.recovery.items.len() {
             let _item = self.recovery.items.remove(i);
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             autosave::discard(&_item.path);
         }
     }
@@ -102,17 +102,17 @@ impl CadApp {
     /// Every frame: autosave what is due and keep the drawing locks, and wake up when the next
     /// autosave or lock heartbeat is.
     pub fn autosave_tick(&mut self, _ctx: &egui::Context) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(wait) = self.autosave.as_mut().and_then(|s| s.tick(&self.session)) {
             _ctx.request_repaint_after(wait);
         }
         // A drawing someone else has open (its lock, `cadcraft_engine::drawlock`): say so.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         for note in self.autosave.as_mut().map(|s| s.take_lock_notes()).unwrap_or_default() {
             self.session.echo(note.clone());
             self.set_status(note);
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             // A write that fails while the app is idle must still reach the notice.
             if self.autosave.as_ref().is_some_and(cadcraft_engine::autosave::Autosaver::results_pending) {
@@ -124,7 +124,7 @@ impl CadApp {
 
     /// Keep [`Self::autosave_notice`] in step with autosave: a new failure is said once at the
     /// command line and shown until it is dismissed or a write works.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn note_autosave_failure(&mut self, ctx: &egui::Context) {
         let failures: Vec<(u64, String)> = self.autosave.iter().flat_map(|s| s.failures()).map(|(uid, why)| (uid, why.to_string())).collect();
         if failures.is_empty() {
@@ -152,9 +152,9 @@ impl CadApp {
     /// session may not survive it) and show [`gpu_notice`].
     pub fn gpu_fault_tick(&mut self, ctx: &egui::Context) {
         let Some(fault) = self.gpu_faults.take() else { return };
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let saved = self.autosave.as_mut().map_or(0, |a| a.save_now(&self.session));
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let saved = 0;
         let autosaved = self.gpu_notice.as_ref().map_or(0, |n| n.autosaved) + saved;
         self.gpu_notice = Some(GpuNotice { fault, autosaved });
@@ -164,7 +164,7 @@ impl CadApp {
     /// The app closes normally: this app's autosave files are not needed any more.
     pub fn shutdown_autosave(&mut self) {
         // After the interface gave up, the recovery copies are all that's left of the work.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(s) = self.autosave.as_mut().filter(|_| !self.fault.broken) {
             s.shutdown();
         }

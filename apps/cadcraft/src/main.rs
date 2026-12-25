@@ -203,7 +203,7 @@ pub fn install_io() {
         cadcraft_io::write_with(d, name, &cadcraft_io::SaveOptions { version: o.version, binary: o.binary }).map_err(|e| e.to_string())
     });
     // System printers, through craft-print: CUPS on macOS and Linux, the spooler on Windows.
-    #[cfg(all(any(unix, windows), not(target_arch = "wasm32")))]
+    #[cfg(all(any(unix, windows), not(all(target_arch = "wasm32", target_os = "unknown"))))]
     cadcraft_engine::cmd::plotters::set_system_printers(cadcraft_engine::cmd::plotters::SystemPrinters {
         list: cadcraft_io::printers::printers,
         print: |j| cadcraft_io::printers::print(j.printer, j.paper, j.copies, j.title, j.pdf),
@@ -615,7 +615,7 @@ fn main() -> eframe::Result {
     let logger = logging::install();
     // The update helper relaunches this binary after a self-update; it runs and exits here. A
     // nightly build is updated by the Launcher only, so it never finishes a stable helper.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if !is_nightly()
         && let Some(done) = craft_update::self_update::finish(&cadcraft_ui_egui::UPDATE_APP, &arguments)
     {

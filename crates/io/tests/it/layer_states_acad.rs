@@ -211,7 +211,7 @@ fn autocads_layer_states_are_written_back_in_its_form() {
         ("92", "-1039526882"),
     ];
     assert_eq!(a[..8], want.map(|(c, v)| g(c, v)), "{a:?}");
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let dwg = cadcraft_io::write(&d, "x.dwg").unwrap();
         assert_eq!(read(&dwg, "x.dwg").unwrap().layer_states, d.layer_states);
@@ -332,7 +332,7 @@ fn view_snapshots_and_names_twice_in_another_case_stay_in_cadcrafts_record() {
     // (A blank name can't be a key of AutoCAD's dictionary: those stay in CADCraft's record too.)
     let want: Vec<LayerState> = [0, 3, 1, 2, 4, 5, 6].iter().map(|&i| d.layer_states[i].clone()).collect();
     assert_eq!(back.layer_states, want);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let dwg = cadcraft_io::write(&d, "v.dwg").unwrap();
         assert_eq!(read(&dwg, "v.dwg").unwrap().layer_states, want);
@@ -388,7 +388,7 @@ fn named_plot_styles_are_written_by_placeholder() {
     let back = read(text.as_bytes(), "n.dxf").unwrap();
     assert_eq!(back.layer_states[0].layers.iter().find(|l| l.name == "A").unwrap().plot_style, "Thick");
     assert_eq!(back.layer_states, d.layer_states);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let dwg = cadcraft_io::write(&d, "n.dwg").unwrap();
         assert_eq!(read(&dwg, "n.dwg").unwrap().layer_states, d.layer_states);

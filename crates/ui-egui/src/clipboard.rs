@@ -413,7 +413,7 @@ fn take_answer(app: &mut CadApp) -> (Option<u64>, Option<Pending>) {
 }
 
 /// The picture on the system clipboard next to its text, if it has one.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn system_picture() -> Option<egui::ColorImage> {
     let image = arboard::Clipboard::new().ok()?.get_image().ok()?;
     // arboard gives no size before the pixels (they are already in memory here); a picture too large is not copied again into
@@ -424,7 +424,7 @@ fn system_picture() -> Option<egui::ColorImage> {
     Some(egui::ColorImage::from_rgba_unmultiplied([image.width, image.height], &image.bytes))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn system_picture() -> Option<egui::ColorImage> {
     None
 }
@@ -468,7 +468,7 @@ const ANSWER_SECS: f64 = 5.0;
 
 /// Whether this build can ask the window for the system clipboard on demand. The web build gets
 /// a `Paste` only from the browser's own paste gesture, so it keeps pasting what the window holds.
-const ON_DEMAND: bool = cfg!(not(target_arch = "wasm32"));
+const ON_DEMAND: bool = cfg!(not(all(target_arch = "wasm32", target_os = "unknown")));
 
 /// A paste command asked for outside the keyboard, held until the system clipboard has been read.
 struct Pending {

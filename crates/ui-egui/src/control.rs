@@ -307,13 +307,13 @@ pub fn inspect(app: &CadApp, ctx: &egui::Context) -> Value {
 }
 
 /// The agent link's state for `ui.inspect` (`port`, `launchFlags`, `error`, `mcpFlag`, `allowed`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn agents_json(app: &CadApp) -> Value {
     app.agents.inspect()
 }
 
 /// The browser build takes no agents this way.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn agents_json(_: &CadApp) -> Value {
     Value::Null
 }
@@ -574,7 +574,7 @@ fn handle_request(app: &mut CadApp, ctx: &egui::Context, req: &ControlRequest) -
             let Some(png) = cadcraft_render::raster::render_png(&list, &view, &look.raster()) else {
                 return err("render failed");
             };
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if let Some(path) = s("path") {
                 if let Err(e) = cadcraft_engine::file_access::check_write(path) {
                     return err(e);
@@ -828,7 +828,7 @@ pub fn save_screenshot(image: &egui::ColorImage, path: Option<&str>, token: u64)
         return json!({"ok": false, "error": "bad image", "request": token});
     };
     // No file system to write to (the web build): the PNG comes back inline, as `ui.render`'s does.
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return inline_screenshot(&img, token);
     }
     let saved = match path {

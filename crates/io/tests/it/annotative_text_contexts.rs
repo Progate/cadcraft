@@ -653,7 +653,7 @@ fn hostile_contexts_do_not_panic() {
 /// bridge doesn't convert those yet (storytold/craft-libs#2005). The scales, the paper sizes and
 /// a turned text's rotation come back; the contexts' round trip through DWG follows with the
 /// bridge.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn text_mtext_and_dimensions_keep_their_scales_through_dwg() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -752,7 +752,7 @@ fn a_multileader_gets_its_context_data_at_each_scale() {
 /// A multileader's scales come back through DWG from CADCraft's own record (the DWG bridge
 /// doesn't convert contexts yet, storytold/craft-libs#2005), at its paper size; the DWG holds no
 /// multileader contexts.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_multileader_keeps_its_scales_through_dwg() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -868,7 +868,7 @@ fn a_multileader_moved_at_one_scale_keeps_it_through_dxf() {
 
 /// A multileader moved at one scale alone is there again after a DWG round trip, carried by
 /// CADCraft's own record (the DWG bridge doesn't convert contexts yet, storytold/craft-libs#2005).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_multileader_moved_at_one_scale_keeps_it_through_dwg() {
     cadcraft_io::dwg_worker::allow_in_process();

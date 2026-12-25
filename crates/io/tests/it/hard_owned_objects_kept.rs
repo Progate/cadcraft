@@ -98,7 +98,7 @@ fn an_object_held_by_a_kept_one_is_kept() {
         check(&text, &format!("DXF {generation}"));
         d = read_dxf(text.as_bytes()).expect("reread");
     }
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     for generation in 1..=2 {
         let dwg = write(&d, "held.dwg").expect("DWG");
         d = read(&dwg, "held.dwg").expect("DWG read");
@@ -168,7 +168,7 @@ fn cyclic_hard_owners_with_a_live_holder_stay_kept() {
     let text = groups.iter().map(|(code, value)| format!("{code}\n{value}\n")).collect::<String>();
     let mut drawing = read_dxf(text.as_bytes()).unwrap();
     let mut names = vec!["copy.dxf", "again.dxf"];
-    if cfg!(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64")))) {
+    if cfg!(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64")))) {
         names.extend(["copy.dwg", "again.dwg"]);
     }
     for name in names {

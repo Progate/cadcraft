@@ -512,14 +512,14 @@ fn run_stylesmanager(s: &mut Session, p: &Value) -> Result<Value> {
             let text = match (str_param(p, "text"), str_param(p, "path")) {
                 (Some(t), _) => t.to_string(),
                 (None, Some(_path)) => {
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     {
                         crate::file_access::check_read(_path).map_err(|e| bad(cmd, e))?;
                         let bytes = crate::capped_read::read_capped(std::path::Path::new(_path), cadcraft_doc::MAX_TABLE_FILE)
                             .map_err(|e| bad(cmd, format!("{_path}: {e}")))?;
                         String::from_utf8(bytes).map_err(|e| bad(cmd, format!("{_path}: {e}")))?
                     }
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     return Err(bad(cmd, "files can't be read here: pass `text`"));
                 }
                 (None, None) => return Err(bad(cmd, "`path` or `text` is required")),
@@ -556,14 +556,14 @@ fn run_stylesmanager(s: &mut Session, p: &Value) -> Result<Value> {
             match str_param(p, "path") {
                 None => Ok(json!({ "name": name, "text": text })),
                 Some(_path) => {
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     {
                         crate::file_access::check_write(_path).map_err(|e| bad(cmd, e))?;
                         crate::atomic_write::write_atomic(std::path::Path::new(_path), text.as_bytes())
                             .map_err(|e| bad(cmd, format!("{_path}: {e}")))?;
                         Ok(json!({ "name": name, "path": _path, "bytes": text.len() }))
                     }
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     Err(bad(cmd, "files can't be written here: leave out `path` to get `text`"))
                 }
             }

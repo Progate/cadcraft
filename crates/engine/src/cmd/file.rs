@@ -26,10 +26,10 @@ pub use template::clean_template;
 /// Largest drawing accepted from a local path, matching the per-file xref limit. A path naming an
 /// endless device must be rejected before it exhausts memory (CWE-400), so native opens read
 /// through [`crate::capped_read`] rather than buffering to EOF.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const MAX_DRAWING_BYTES: usize = 512 << 20;
 /// Largest `.scr` script accepted from a local path.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_SCRIPT_BYTES: usize = 64 << 20;
 
 /// Plot a space to PDF bytes with JSON options (`{paper?, landscape?, fit?, lineweights?, …}`).
@@ -482,16 +482,16 @@ pub fn specs() -> Vec<CommandSpec> {
 /// reachable from the command line and menus.
 fn run_script(s: &mut Session, p: &Value) -> Result<Value> {
     let text = if let Some(_path) = str_param(p, "path") {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let path = _path;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             crate::file_access::check_read(path).map_err(|e| bad("script", e))?;
             let bytes =
                 crate::capped_read::read_capped(std::path::Path::new(path), MAX_SCRIPT_BYTES).map_err(|e| bad("script", format!("{path}: {e}")))?;
             String::from_utf8_lossy(&bytes).into_owned()
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         return Err(bad("script", "paths are not available on the web; pass `text` or `data`"));
     } else if let Some(data) = str_param(p, "data") {
         let bytes = base64_decode(data).ok_or_else(|| bad("script", "invalid base64"))?;
@@ -576,7 +576,7 @@ pub fn read_file_with(path: &std::path::Path, control: &ReadControl) -> std::res
 
 /// [`read_file`] (`given` None: [`IoHooks::read`], as before #3830) or [`read_file_with`].
 fn read_file_in(path: &std::path::Path, given: Option<&ReadControl>) -> std::result::Result<ReadFile, String> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let plain = ReadControl::default();
         let control = given.unwrap_or(&plain);
@@ -598,7 +598,7 @@ fn read_file_in(path: &std::path::Path, given: Option<&ReadControl>) -> std::res
             Err(_) => Err(bad("open", format!("{}: the file could not be read", path.display())).to_string()),
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (path, given);
         Err(bad("open", "paths are not available on the web; pass `data`").to_string())
@@ -611,7 +611,7 @@ fn read_file_in(path: &std::path::Path, given: Option<&ReadControl>) -> std::res
 fn load_referenced(s: &mut Session, i: usize) {
     super::blocks::xref::after_open(s, i);
     super::image::after_open(s, i);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(st) = s.docs.get(i) {
         let _ = crate::spatial::warm(&st.doc);
     }
@@ -697,7 +697,7 @@ fn add_read(
         _ => None,
     };
     // The model space the index build started by opening is measuring ([`Session::open_drawing`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let building = how.and_then(|_| s.docs.get(i)).map(|st| st.doc.model.clone());
     if let Some(how) = how
         && let Ok(n) = super::modify::explode_proxies(s, how)
@@ -707,7 +707,7 @@ fn add_read(
         s.echo(format!("{n} proxy objects made into {into} (PROXYOBJECTSIMPORT)."));
     }
     // Changed by it, that model space is in no drawing: its build would only fill a cache slot.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(building) = building
         && s.docs.get(i).is_none_or(|st| !st.doc.model.same_as(&building))
     {
@@ -754,9 +754,9 @@ fn opened(s: &Session, i: usize, entities: bool) -> Value {
 /// Open a drawing from bounded regular-file bytes or base64 data and resolve its external references.
 fn run_open(s: &mut Session, p: &Value) -> Result<Value> {
     if let Some(_path) = str_param(p, "path") {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let path = _path;
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             crate::file_access::check_read(path).map_err(|e| bad("open", e))?;
             let bytes =
@@ -765,7 +765,7 @@ fn run_open(s: &mut Session, p: &Value) -> Result<Value> {
             load_referenced(s, i);
             return Ok(opened(s, i, true));
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         return Err(bad("open", "paths are not available on the web; pass `data`"));
     }
     let data = str_param(p, "data").ok_or_else(|| bad("open", "`path` or `data` (base64) is required"))?;
@@ -787,12 +787,12 @@ fn run_whohas(s: &mut Session, p: &Value) -> Result<Value> {
         Some(_) => return Err(bad("whohas", "`path` must be a file path")),
     };
     // The web has no lock files to look at: an error, not "nobody has it open".
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = path;
         Err(bad("whohas", "drawing locks are not available on the web"))
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // Under the automation roots, the lock beside a file outside them is not looked at.
         crate::file_access::check_read(&path).map_err(|e| bad("whohas", e))?;
@@ -864,7 +864,7 @@ fn refuse_background(cmd: &str, p: &Value) -> Result<()> {
 
 /// Whether `a` and `b` name the same file: the same text, or the same file once resolved
 /// (`./plan.dxf` and `plan.dxf`, a relative and an absolute path, a link).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn same_file(a: &str, b: &str) -> bool {
     a == b || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(a), Ok(b)) if a == b)
 }
@@ -878,7 +878,7 @@ fn same_file(a: &str, b: &str) -> bool {
 /// [`OnDisk::Same`]: crate::disk_stamp::OnDisk::Same
 pub fn on_disk(s: &Session, path: &str) -> crate::disk_stamp::OnDisk {
     use crate::disk_stamp::OnDisk;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let Ok(st) = s.state() else { return OnDisk::Same };
         let Some(stamp) = st.disk else { return OnDisk::Same };
@@ -891,7 +891,7 @@ pub fn on_disk(s: &Session, path: &str) -> crate::disk_stamp::OnDisk {
         }
         crate::disk_stamp::compare(std::path::Path::new(path), stamp, MAX_DRAWING_BYTES)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (s, path);
         OnDisk::Same
@@ -909,7 +909,7 @@ fn check_disk(s: &Session, cmd: &str, path: &str, overwrite: bool) -> Result<()>
     if overwrite || !is_drawing_file(path) || s.state()?.disk.is_none() {
         return Ok(());
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     crate::file_access::check_write(path).map_err(|e| bad(cmd, e))?;
     let keep = "Nothing was saved. Save under another name (saveas), or reopen the file to see what it holds; \
                 `overwrite: true` replaces it anyway.";
@@ -1012,7 +1012,7 @@ pub fn drawing_to_save(s: &Session) -> Result<std::sync::Arc<Drawing>> {
 /// truncated one. Saving over a drawing first keeps the previous file as `<name>.bak` (ISAVEBAK,
 /// #540).
 fn store(path: &str, bytes: &[u8]) -> Result<()> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         crate::file_access::check_write(path).map_err(|e| bad("save", e))?;
         // A file in a folder still to be made has nothing to back up.
@@ -1024,7 +1024,7 @@ fn store(path: &str, bytes: &[u8]) -> Result<()> {
         // `<path>.cadcraft-tmp` symlink cannot redirect the write onto another file (CWE-59).
         crate::atomic_write::write_atomic_making_folders(std::path::Path::new(path), bytes).map_err(|e| bad("save", format!("{path}: {e}")))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let name = file_name(path);
         let deliver = deliver().ok_or_else(|| bad("save", "saving files is not available in this build; use document.bytes"))?;
@@ -1070,7 +1070,7 @@ pub fn looks_like_drawing(bytes: &[u8]) -> bool {
 }
 
 /// How much of a drawing's end [`looks_complete`] reads.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const TAIL_BYTES: u64 = 256;
 
 /// Whether a drawing that [`looks_like_drawing`] (`head`, its first bytes, at least 256 of them
@@ -1140,7 +1140,7 @@ fn dwg_complete(head: &[u8], len: u64) -> Option<bool> {
 }
 
 /// A file's first bytes, last bytes and length, left positioned just after the first bytes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn ends(src: &mut std::fs::File) -> std::io::Result<(Vec<u8>, Vec<u8>, u64)> {
     use std::io::{Read, Seek, SeekFrom};
     let mut head = Vec::with_capacity(4096);
@@ -1158,20 +1158,20 @@ fn ends(src: &mut std::fs::File) -> std::io::Result<(Vec<u8>, Vec<u8>, u64)> {
 /// backup already there. One that can't be told (a 2007 DWG) does: it is most likely fine, and it
 /// is about to be replaced. With no backup yet any file is kept, because the checks can be wrong
 /// about a real file and this save replaces the only copy.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn backup_replaced(head: &[u8], tail: &[u8], len: u64, backup_exists: bool) -> bool {
     (looks_like_drawing(head) && completeness(head, tail, len) != Some(false)) || (len > 0 && !backup_exists)
 }
 
 /// Whether a save over `path` now would leave the current file in its `.bak`, for a warning that
 /// must not promise a backup the save won't write.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn save_keeps_current(path: &std::path::Path) -> bool {
     let Ok(mut src) = std::fs::File::open(path) else { return false };
     crate::autosave::isavebak() && ends(&mut src).is_ok_and(|(head, tail, len)| backup_replaced(&head, &tail, len, backup_path(path).exists()))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn save_keeps_current(_path: &std::path::Path) -> bool {
     false
 }
@@ -1215,7 +1215,7 @@ fn adopt_source_group(out: &std::fs::File, src: &std::fs::Metadata) -> std::io::
 /// to keep when there is no file yet. A file that doesn't look like a drawing
 /// ([`looks_like_drawing`]) is not backed up, and the `.bak` already there is left alone.
 /// Returns whether the backup was written. Also used for an xref REFEDIT writes back.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn backup(path: &std::path::Path) -> std::io::Result<bool> {
     let mut src = match std::fs::File::open(path) {
         Ok(f) if f.metadata()?.is_file() => f,
@@ -1283,7 +1283,7 @@ fn commit_save(s: &mut Session, path: &str, bytes: &[u8], store: impl FnOnce(&st
 /// The save result; on the web it also names the file the browser downloaded.
 fn saved(path: &str, bytes: usize) -> Value {
     let mut r = json!({ "path": path, "bytes": bytes });
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         r["download"] = json!(file_name(path));
     }
     r
@@ -1624,9 +1624,9 @@ fn is_dxf_file(path: impl AsRef<std::path::Path>) -> bool {
 /// The folder a write to `path` has to create, asked before writing so it can be reported after.
 /// The web has no folders.
 pub(super) fn new_folder(path: &str) -> Option<String> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     return crate::atomic_write::missing_folder(std::path::Path::new(path)).map(|f| f.display().to_string());
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = path;
         None

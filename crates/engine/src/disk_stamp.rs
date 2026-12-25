@@ -38,7 +38,7 @@ pub enum OnDisk {
 
 /// What the file at `path` holds compared with `stamp`. Only a file of the stamp's length is read,
 /// up to `max` or that length if this session wrote more.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn compare(path: &std::path::Path, stamp: DiskStamp, max: usize) -> OnDisk {
     match std::fs::metadata(path) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return OnDisk::Same,

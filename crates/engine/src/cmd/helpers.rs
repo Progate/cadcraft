@@ -138,7 +138,7 @@ pub fn support_text(cmd: &str, p: &serde_json::Value, path_key: &str, text_key: 
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// The text of the support file at `path`, once the automation roots allow reading it, up to the size limit.
 fn read_support_file(cmd: &str, path: &str) -> crate::Result<String> {
     crate::file_access::check_read(path).map_err(|e| super::bad(cmd, e))?;
@@ -154,7 +154,7 @@ fn read_support_file(cmd: &str, path: &str) -> crate::Result<String> {
 }
 
 /// The text of a support file (a linetype or hatch pattern file, say), size-limited and held to the automation roots.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_support_file(cmd: &str, _path: &str) -> crate::Result<String> {
     Err(super::bad(cmd, "paths are not available on the web; pass the file's contents"))
 }

@@ -3,13 +3,13 @@
 use cadcraft_ui_egui::{UiState, docking};
 use serde_json::{Value, json};
 
-#[cfg(any(test, target_arch = "wasm32"))]
+#[cfg(any(test, all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn storage_key(version: u32) -> String {
     format!("cadcraft.panel-layout.v{version}")
 }
 
 /// Read the current version first, then earlier versions, then the unversioned key.
-#[cfg(any(test, target_arch = "wasm32"))]
+#[cfg(any(test, all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn storage_keys(version: u32) -> impl Iterator<Item = String> {
     (1..=version).rev().map(storage_key).chain(std::iter::once("cadcraft.panel-layout".into()))
 }

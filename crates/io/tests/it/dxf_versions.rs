@@ -163,7 +163,7 @@ fn binary_is_for_dxf_only() {
 
 /// DWG at every version is that version and keeps the drawing: merged table cells, and from
 /// 2004 true colours, transparency and table styles (R2000 DWG has none of those).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dwg_at_every_version_reads_back() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -187,7 +187,7 @@ fn dwg_at_every_version_reads_back() {
 
 /// A drawing from an R2000 file saves as 2004 DWG unless 2000 is asked for: R2000 DWG would
 /// lose its true colours.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dwg_default_is_at_least_2004() {
     cadcraft_io::dwg_worker::allow_in_process();

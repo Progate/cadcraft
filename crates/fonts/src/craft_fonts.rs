@@ -18,12 +18,12 @@ pub struct CraftFont {
 
 include!(concat!(env!("OUT_DIR"), "/craft_fonts.rs"));
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use craft_fonts_build::ServedFace;
 
 /// The craft-fonts faces the web build's interface font stack fetches from beside the wasm under
 /// `fonts/ui/` when its text needs them (empty unless built with `CRAFT_FONTS_DIR`).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub static SERVED_FONTS: &[ServedFace] = include!(concat!(env!("OUT_DIR"), "/craft_fonts_served.rs"));
 
 impl CraftFont {

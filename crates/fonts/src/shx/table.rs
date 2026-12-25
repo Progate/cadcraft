@@ -71,11 +71,11 @@ impl Table {
 fn table() -> MutexGuard<'static, Table> {
     static T: OnceLock<Mutex<Table>> = OnceLock::new();
     T.get_or_init(|| {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let search_path = std::env::var_os("CADCRAFT_SHXPATH")
             .map(|p| std::env::split_paths(&p).filter(|d| !d.as_os_str().is_empty()).take(MAX_DIRS).collect())
             .unwrap_or_default();
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let search_path = Vec::new();
         Mutex::new(Table { search_path, ..Table::default() })
     })
@@ -204,7 +204,7 @@ pub fn set_font_dirs(dirs: Vec<PathBuf>) {
 pub fn set_search_path(list: &str) {
     let dirs: Vec<PathBuf> = list
         .split(';')
-        .flat_map(|p| if cfg!(any(windows, target_arch = "wasm32")) { vec![PathBuf::from(p)] } else { std::env::split_paths(p).collect() })
+        .flat_map(|p| if cfg!(any(windows, all(target_arch = "wasm32", target_os = "unknown"))) { vec![PathBuf::from(p)] } else { std::env::split_paths(p).collect() })
         .filter(|d| !d.as_os_str().is_empty() && !d.to_string_lossy().trim().is_empty())
         .take(MAX_DIRS)
         .collect();
@@ -322,7 +322,7 @@ fn lookup(name: &str) -> Option<Option<Arc<ShxFont>>> {
 }
 
 /// Most directory entries looked at for a font file whose name differs only in case.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_DIR_ENTRIES: usize = 10_000;
 
 /// The SHX fonts in the user's font folders ([`set_font_dirs`]) and the registered ones, by file
@@ -332,7 +332,7 @@ pub fn installed() -> Vec<String> {
         let t = table();
         (t.font_dirs.clone(), t.registered.keys().map(|k| k.trim_end_matches(".shx").to_string()).collect())
     };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     for d in &dirs {
         let Ok(entries) = std::fs::read_dir(d) else { continue };
         for e in entries.take(MAX_DIR_ENTRIES).filter_map(Result::ok) {
@@ -344,7 +344,7 @@ pub fn installed() -> Vec<String> {
             }
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = dirs;
     out.sort_by_key(|n| n.to_lowercase());
     out.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
@@ -355,7 +355,7 @@ pub fn installed() -> Vec<String> {
 /// its name: lower-case, upper-case, else any other case found in the directory (`Simplex.shx`
 /// on a case-sensitive file system). Each of a folder's guards is asked about each candidate before
 /// anything opens it, so a link is judged by where it leads.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_from(dirs: &[(PathBuf, Vec<OpenGuard>)], name: &str) -> Option<Vec<u8>> {
     for (d, guards) in dirs {
         let read = |file: &Path| -> Option<Vec<u8>> {
@@ -385,7 +385,7 @@ fn read_from(dirs: &[(PathBuf, Vec<OpenGuard>)], name: &str) -> Option<Vec<u8>> 
 }
 
 /// The bytes of the SHX file at `file`, when it is a file of a sensible size.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_file(file: &Path) -> Option<Vec<u8>> {
     use std::io::Read as _;
     let meta = std::fs::metadata(file).ok()?;
@@ -399,7 +399,7 @@ fn read_file(file: &Path) -> Option<Vec<u8>> {
 }
 
 /// On the web there are no folders to search.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_from(_dirs: &[(PathBuf, Vec<OpenGuard>)], _name: &str) -> Option<Vec<u8>> {
     None
 }

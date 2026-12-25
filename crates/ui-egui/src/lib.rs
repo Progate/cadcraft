@@ -10,14 +10,14 @@
 
 /// CADCraft as craft-update knows it, with its 128 px icon and accent colour: the update
 /// prompt shows both, and an AppImage's menu entry gets the icon.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.cadcraft.png")),
     accent: Some([0x3e, 0xa6, 0xe8]),
     ..craft_update::suite::CADCRAFT
 };
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod agents;
 pub mod aliasdlg;
 pub mod animation;
@@ -84,10 +84,16 @@ pub mod saveas;
 pub mod shortcut_menus;
 pub mod theme;
 pub mod title_bar;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod updates_ui;
 pub mod viewcube;
 pub mod vpscale;
+/// BrowserOS: the desktop app's workspace file (`apps/cadcraft/src/workspace.rs`), for the host in Progate/packages.
+#[cfg(all(target_arch = "wasm32", not(target_os = "unknown")))]
+#[path = "../../../apps/cadcraft/src/workspace.rs"]
+pub mod workspace;
+#[cfg(all(target_arch = "wasm32", not(target_os = "unknown")))]
+extern crate self as cadcraft_ui_egui;
 pub mod wblock;
 mod window_edges;
 
@@ -378,7 +384,7 @@ pub struct CadApp {
     title_bar: Option<title_bar::TitleBar>,
     control_rx: Option<Receiver<ControlRequest>>,
     /// Agents in the open window through the ArtCraft Launcher's switch ([`agents`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub agents: agents::Agents,
     /// Fresh surface and identity snapshot (see [`capture`]).
     pub(crate) capture_geometry: Option<capture::CaptureGeometry>,
@@ -424,7 +430,7 @@ pub struct CadApp {
     /// discarded passes).
     pub ui_frames: u64,
     /// Caps the frame rate when presenting without vsync (see [`gpu::FrameCap`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub frame_cap: Option<gpu::FrameCap>,
     /// Language whose interface fonts are installed (`None` until the first frame).
     fonts_language: Option<&'static str>,
@@ -481,7 +487,7 @@ pub struct CadApp {
     /// A file dialog shown with [`Services::start_pick`]: its answer, and what to do with it.
     pending_pick: Option<PendingPick>,
     /// The startup update check and its prompt (desktop; [`updates_ui`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub updates_rt: updates_ui::Runtime,
     /// The Attribute Definition dialog ([`attdefdlg`]).
     pub attdef: attdefdlg::State,
@@ -553,7 +559,7 @@ impl CadApp {
             integrated_titlebar: false,
             title_bar: None,
             control_rx: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             agents: agents::Agents::default(),
             capture_geometry: None,
             capture_epoch: 0,
@@ -573,7 +579,7 @@ impl CadApp {
             synthetic_injected: false,
             agent_input_roots: None,
             ui_frames: 0,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             frame_cap: None,
             fonts_language: None,
             fonts_generation: None,
@@ -602,7 +608,7 @@ impl CadApp {
             attedit: attedit::State::default(),
             bedit: bedit::State::default(),
             wblock: wblock::State::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             updates_rt: updates_ui::Runtime::default(),
             pending_pick: None,
             attdef: attdefdlg::State::default(),
@@ -1036,7 +1042,7 @@ impl CadApp {
     /// A file dropped on the window. A PDF dropped while a drawing is shown is meant for that
     /// drawing: the Import PDF window opens for it, as after PDFIMPORT's file picker. On the Start
     /// page, and for every other file, it opens as [`Self::open_path`] opens it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn open_dropped(&mut self, path: &Path) {
         let pdf = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf"));
         if !pdf || self.session.docs.is_empty() || self.ui.start_tab {
@@ -1070,11 +1076,11 @@ impl CadApp {
         if self.select_open_drawing(path) {
             return;
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.opening.start(path);
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let r = match path.to_str() {
                 Some(text) => self.run("open", json!({ "path": text })),
@@ -1402,7 +1408,7 @@ impl CadApp {
         }
         // Time-based and idempotent by its own deadline; keeps autosave alive while hidden.
         self.autosave_tick(ctx);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         updates_ui::tick(self, ctx);
         if !self.synthetic.is_empty() || self.synthetic_injected {
             request_paint_while_hidden(ctx);
@@ -1559,7 +1565,7 @@ impl CadApp {
             animation::unsmooth_scroll(ctx);
         }
         // Wait for the frame cap on a painted pass, where a wait cannot delay a hidden tick.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(cap) = &mut self.frame_cap {
             cap.wait();
         }
@@ -1572,7 +1578,7 @@ impl CadApp {
         menus::alt_shows_menu_bar(self, ctx);
         menus::shortcuts(self, ctx);
         self.zoom_keys(ctx, egui::ViewportId::ROOT);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let dropped = ctx.input_mut(|input| std::mem::take(&mut input.raw.dropped_files));
             for file in dropped {
@@ -1633,7 +1639,7 @@ impl CadApp {
                 ui.ctx().memory_mut(|m| m.request_focus(framework::drawing_id()));
             }
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         updates_ui::show(self, ui.ctx());
         dialogs::show(self, ui.ctx());
         palettes::patterns::prompt_picker(self, ui.ctx());
@@ -1666,7 +1672,7 @@ impl CadApp {
     }
 
     /// The agent link's requests, each held to the agent folders ([`agents::Agents::roots`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn drain_agents(&mut self, ctx: &egui::Context) {
         let requests = self.agents.sync(ctx);
         if requests.is_empty() {
@@ -1678,7 +1684,7 @@ impl CadApp {
         }
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     fn drain_agents(&mut self, _: &egui::Context) {}
 
     /// Run one control request, with `roots` in force while it runs, and send its reply (a
@@ -1712,7 +1718,7 @@ impl CadApp {
 /// command; the pinned web runner logs it as unhandled, so web only schedules a repaint (hidden
 /// work still advances from `logic`).
 fn request_paint_while_hidden(ctx: &egui::Context) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     ctx.send_viewport_cmd(egui::ViewportCommand::RequestPaintWhileHidden);
     ctx.request_repaint();
 }
@@ -1732,7 +1738,7 @@ pub fn is_lisp_file(name: impl AsRef<Path>) -> bool {
 /// The file an `OPEN <path>` or `open {"path": "…"}` line names ([`CadApp::open_typed`]). `None`
 /// for other lines, JSON with other keys, and on the web.
 fn typed_open_path(line: &str) -> Option<String> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     open_line_path(line)

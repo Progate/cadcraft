@@ -6,7 +6,7 @@
 //! file, and reads through a reader limited to `max + 1` bytes so oversized input is rejected
 //! before it is fully buffered.
 
-#![cfg(not(target_arch = "wasm32"))]
+#![cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 
 use std::fs::OpenOptions;
 use std::io::{self, Read};

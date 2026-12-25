@@ -232,7 +232,7 @@ fn viewport_ucs_and_settings_survive_a_dxf_save() {
     assert_extra(&again, &viewport_record(&again, h));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn viewport_ucs_and_settings_survive_a_dwg_save() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -431,7 +431,7 @@ fn explicit_dxf_lighting_survives_save_and_reopen() {
     }
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn dwg_preserves_explicit_viewport_lighting() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -455,7 +455,7 @@ fn dwg_preserves_explicit_viewport_lighting() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_default_dwg_viewport_exports_its_effective_lighting() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -480,7 +480,7 @@ fn a_default_dwg_viewport_exports_its_effective_lighting() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_viewport_with_non_default_snap_keeps_it() {
     cadcraft_io::dwg_worker::allow_in_process();

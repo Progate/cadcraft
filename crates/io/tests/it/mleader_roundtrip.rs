@@ -255,7 +255,7 @@ fn hostile_multileaders_do_not_panic() {
 }
 
 /// Through the DWG bridge (acadrust converts our DXF to DWG and back).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn multileader_through_dwg() {
     cadcraft_io::dwg_worker::allow_in_process();
@@ -279,7 +279,7 @@ fn leaders_in_2004(m: MLeader) -> Vec<Vec<Leader>> {
     d.add(&Space::Model, Common { layer: "0".into(), ..Common::default() }, EntityKind::MLeader(m)).unwrap();
     let opts = cadcraft_io::SaveOptions { version: Some(cadcraft_io::Version::R2004), binary: false };
     let mut names = vec!["x.dxf"];
-    if cfg!(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64")))) {
+    if cfg!(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64")))) {
         names.push("x.dwg");
     }
     let leaders = |name: &str| {

@@ -21,8 +21,8 @@ cadcraft-io = { workspace = true }
 cadcraft-fonts = { workspace = true }
 # The host messages (storytold/craft-libs): one contract and one bridge for the web builds.
 # The page command API (storytold/craft-libs#413): window.cadcraft over the control channel.
-craft-web-api = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c", version = "0.1.0" }
-craft-web-host = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c", version = "0.1.0" }
+craft-web-api = { git = "https://github.com/Progate/craft-libs", rev = "3f97b6bb91a38b8c1b3f92801436d349f8d4138c", version = "0.1.0" }
+craft-web-host = { git = "https://github.com/Progate/craft-libs", rev = "3f97b6bb91a38b8c1b3f92801436d349f8d4138c", version = "0.1.0" }
 egui = { workspace = true }
 log = { workspace = true }
 serde_json = { workspace = true }
@@ -31,7 +31,7 @@ serde_json = { workspace = true }
 [target.wasm32-unknown-unknown.dependencies]
 web-sys = { version = "0.3", features = ["HtmlInputElement", "FileList", "File"] }
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 craft-ui = { workspace = true }
 eframe = { workspace = true, features = ["persistence", "wgpu", "accesskit"] }
 wasm-bindgen = "0.2"
@@ -39,5 +39,5 @@ wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
 web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlAnchorElement", "Location", "Navigator", "Blob", "BlobPropertyBag", "Url", "MessageEvent", "UrlSearchParams", "MediaQueryList", "Event", "EventTarget", "CustomEvent", "CustomEventInit", "RequestInit", "Response", "AbortController", "AbortSignal"] }
 
-[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dev-dependencies]
 wasm-bindgen-test = { workspace = true }

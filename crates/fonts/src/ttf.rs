@@ -39,7 +39,7 @@ use crate::{Run, Shaped};
 
 mod list;
 pub use list::{FontEntry, installed_fonts};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod dirs;
 
 /// One face of a font file (a TrueType collection holds several).
@@ -357,7 +357,7 @@ fn lock() -> MutexGuard<'static, Db> {
 }
 
 /// The platform's system font directories, in search order.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn system_font_dirs() -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = Vec::new();
     if cfg!(target_os = "macos") {
@@ -392,7 +392,7 @@ fn system_font_dirs() -> Vec<PathBuf> {
 /// Inside a Flatpak, `XDG_DATA_HOME` points into the sandbox (`~/.var/app/<id>/data`), while the
 /// `xdg-data/craft-fonts` grant mounts the host's store at its host path, so the host's data
 /// folder is used there: `host_data_home` (`HOST_XDG_DATA_HOME`), else `~/.local/share`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn add_font_store(dirs: &mut Vec<PathBuf>, env: &craft_font_catalog::FontEnv, host_data_home: Option<PathBuf>) {
     let mut store_env = env.clone();
     if env.flatpak {
@@ -405,14 +405,14 @@ fn add_font_store(dirs: &mut Vec<PathBuf>, env: &craft_font_catalog::FontEnv, ho
 }
 
 /// Every font file under [`system_font_dirs`], by lower-case file stem.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn scan() -> HashMap<String, PathBuf> {
     scan_dirs(&system_font_dirs(), false)
 }
 
 /// Font files under `dirs` by lower-case stem; the first file found with a stem wins
 /// (`in_order`: a folder listed earlier wins over a later one).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn scan_dirs(dirs: &[PathBuf], in_order: bool) -> HashMap<String, PathBuf> {
     let mut out = HashMap::new();
     let mut stack: Vec<PathBuf> = if in_order { dirs.iter().rev().cloned().collect() } else { dirs.to_vec() };
@@ -447,12 +447,12 @@ fn scan_dirs(dirs: &[PathBuf], in_order: bool) -> HashMap<String, PathBuf> {
     out
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn scan() -> HashMap<String, PathBuf> {
     HashMap::new()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn scan_dirs(_dirs: &[PathBuf], _in_order: bool) -> HashMap<String, PathBuf> {
     HashMap::new()
 }
@@ -540,14 +540,14 @@ pub fn rescan() {
 
 /// Whether folder `d` is read for the first time (by its real path: a link to a folder already
 /// read, or a circle of links, is not read again).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn first_visit(visited: &mut std::collections::HashSet<PathBuf>, d: &std::path::Path) -> bool {
     visited.insert(std::fs::canonicalize(d).unwrap_or_else(|_| d.to_path_buf()))
 }
 
 /// The folders under `dirs` (them included) that hold SHX files, in order, bounded like the
 /// font scan.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn shx_dirs(dirs: &[PathBuf]) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
     let mut stack: Vec<PathBuf> = dirs.iter().rev().cloned().collect();
@@ -579,7 +579,7 @@ fn shx_dirs(dirs: &[PathBuf]) -> Vec<PathBuf> {
     out
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn shx_dirs(_dirs: &[PathBuf]) -> Vec<PathBuf> {
     Vec::new()
 }
@@ -637,7 +637,7 @@ pub fn available(name: &str) -> bool {
     k.is_empty() || stand_in || k == crate::BUILTIN_FONT.to_ascii_lowercase() || crate::shx::find(name).is_some() || find(name).is_some()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_file(path: &std::path::Path) -> Option<Vec<u8>> {
     /// Font files larger than this are never read.
     const MAX_FILE_BYTES: u64 = 96 << 20;
@@ -647,7 +647,7 @@ fn read_file(path: &std::path::Path) -> Option<Vec<u8>> {
     std::fs::read(path).ok()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_file(_path: &std::path::Path) -> Option<Vec<u8>> {
     None
 }
@@ -1751,7 +1751,7 @@ mod family_tests {
     /// Reading a user font's names for a list keeps none of its bytes and uses none of the load
     /// budget. The font file is written here, so the check does not depend on which fonts are
     /// installed. (Font folders themselves are process-wide: `tests/ttf_font_folders.rs`.)
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn reading_a_user_fonts_names_keeps_no_font_bytes() {
         /// A folder of this test's own, made here so nothing else put it there first, and removed
@@ -2287,7 +2287,7 @@ mod local_cache_tests {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod scan_tests {
     use super::*;
 

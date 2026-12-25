@@ -58,7 +58,7 @@ fn the_written_object_has_its_class_and_one_dictionary_entry() {
 fn wipeout_frame_setting_survives_a_save_in_dxf_and_dwg() {
     // The DWG bridge is unavailable on wasm and FreeBSD ARM64 (#2526); DXF still works.
     let mut names = vec!["a.dxf"];
-    if cfg!(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64")))) {
+    if cfg!(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64")))) {
         names.push("a.dwg");
     }
     for name in names {

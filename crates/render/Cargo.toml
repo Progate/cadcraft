@@ -24,7 +24,7 @@ lyon_tessellation = { workspace = true }
 rstar = { version = "0.14", default-features = false }
 
 # Display lists of large drawings are built on all cores (not on the web, which has no threads).
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 rayon = { workspace = true }
 
 [dev-dependencies]

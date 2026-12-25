@@ -279,7 +279,7 @@ fn open_in_another_tab(s: &Session, file: &std::path::Path) -> bool {
 /// drawing tab, writable, not changed since this drawing loaded it. Also returns the
 /// [`load::Stamp`] it had then (this drawing's own baseline, [`Block::xref_stamp`]).
 fn xref_file(s: &Session, name: &str) -> Result<(std::path::PathBuf, load::Stamp)> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Err(bad("refedit", "editing xrefs in place is not available on the web; open the xref's drawing instead"));
     }
     let d = s.doc()?;
@@ -308,12 +308,12 @@ fn xref_file(s: &Session, name: &str) -> Result<(std::path::PathBuf, load::Stamp
 /// Whether `file` may be written: not read-only and not open in another program (AutoCAD's
 /// `.dwl` lock file beside it, or a file that can't be opened for writing).
 fn writable(file: &std::path::Path) -> std::result::Result<(), String> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = file;
         Err("files are not available on the web".into())
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let meta = std::fs::metadata(file).map_err(|e| format!("{}: {e}", file.display()))?;
         if meta.permissions().readonly() {
@@ -1193,12 +1193,12 @@ fn bring_symbol(host: &Drawing, src: &mut Drawing, prefix: &str, sym: Sym, name:
 /// never written through, and a link at `real` is replaced, not followed. Returns the backup's
 /// path (`None` when none was kept).
 fn replace_file(file: &std::path::Path, real: &std::path::Path, bytes: &[u8]) -> std::result::Result<Option<String>, String> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (file, real, bytes);
         Err("files are not available on the web".into())
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // As SAVE: ISAVEBAK off keeps no backup.
         let kept = if crate::autosave::isavebak() {

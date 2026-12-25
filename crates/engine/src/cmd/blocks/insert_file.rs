@@ -101,13 +101,13 @@ pub(super) fn read_drawing(path: &str) -> Result<Drawing> {
 
 /// The bytes of the drawing to insert, held to the automation roots.
 fn read_file(_path: &str) -> Result<Vec<u8>> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         crate::file_access::check_read(_path).map_err(|e| bad("insert", e))?;
         crate::capped_read::read_capped(std::path::Path::new(_path), crate::cmd::file::MAX_DRAWING_BYTES)
             .map_err(|e| bad("insert", format!("{_path}: {e}")))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     Err(bad("insert", "paths are not available on the web"))
 }
 

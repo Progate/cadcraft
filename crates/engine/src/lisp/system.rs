@@ -47,7 +47,7 @@ const MAX_DIR_ENTRIES: usize = 100_000;
 
 // ---------------- files and folders ----------------
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod fs {
     use std::path::Path;
 
@@ -128,7 +128,7 @@ mod fs {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod fs {
     pub fn copy(_src: &str, _dst: &str, _append: bool) -> Option<u64> {
         None
@@ -202,7 +202,7 @@ pub(super) fn vl_file_systime(a: &[Value]) -> R {
 }
 
 /// `ms` clamped to years 1601..=9999, the range every platform's zone lookup handles.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn zone_lookup_ms(ms: i64) -> i64 {
     use chrono::NaiveDate;
     let ends = |y, mo, d, h, mi, s| NaiveDate::from_ymd_opt(y, mo, d).and_then(|d| d.and_hms_opt(h, mi, s)).map(|t| t.and_utc().timestamp_millis());
@@ -215,7 +215,7 @@ fn zone_lookup_ms(ms: i64) -> i64 {
 /// The computer's offset from UTC at the instant `ms` (milliseconds since 1970), in seconds east
 /// of UTC; 0 where there is no time zone to ask (the web); `None` when the zone lookup fails (the
 /// caller then uses UTC). The instant is clamped to years 1601..=9999 first.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn local_offset_secs(ms: i64) -> Option<i32> {
     use chrono::{Local, Offset, TimeZone};
     let t = chrono::DateTime::from_timestamp_millis(zone_lookup_ms(ms))?.naive_utc();
@@ -224,7 +224,7 @@ fn local_offset_secs(ms: i64) -> Option<i32> {
     std::panic::catch_unwind(|| Local.offset_from_utc_datetime(&t).fix().local_minus_utc()).ok()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn local_offset_secs(_ms: i64) -> Option<i32> {
     Some(0)
 }
@@ -581,7 +581,7 @@ pub(super) fn nil(_a: &[Value]) -> R {
 mod tests {
     use super::*;
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn file_builtins_honor_automation_roots() {
         use crate::file_access::{AutomationRoots, confine};
@@ -653,7 +653,7 @@ mod tests {
         assert_eq!(systime(min, -3600), None);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn zone_lookup_ms_keeps_instants_in_range() {
         // 1601-01-01T00:00:00Z and 9999-12-31T23:59:59Z in milliseconds since 1970.
@@ -673,7 +673,7 @@ mod tests {
         assert_eq!(zone_lookup_ms(1_577_836_800_000), 1_577_836_800_000);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn local_offset_secs_is_a_real_offset_on_extreme_instants() {
         for ms in [
@@ -688,7 +688,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn vl_file_systime_lists_an_existing_file() {
         let dir = std::env::temp_dir().join(format!("cadcraft-systime-{}", std::process::id()));
@@ -719,7 +719,7 @@ mod tests {
     /// A file appended to itself, or to another name for it, is refused and left as it was; a
     /// large source is streamed in (the appended bytes are all there), and the existing rules hold:
     /// no append to a missing file, no copy over an existing one.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn copy_streams_and_never_grows_a_file_into_itself() {
         let dir = std::env::temp_dir().join(format!("cadcraft-copy-{}", std::process::id()));

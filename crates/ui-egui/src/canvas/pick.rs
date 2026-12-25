@@ -10,7 +10,7 @@ use super::{CadApp, Handle, Input, Vec2};
 /// 1 page for a notch, so those convert to one [`WHEEL_NOTCH`]. Events egui turns into a pinch zoom
 /// (⌘/Ctrl) or a sideways scroll (⇧) are left out, as it does.
 pub(super) fn wheel_zoom_points(events: &[egui::Event], opts: &egui::InputOptions, page: f32) -> f32 {
-    let (line, page) = if cfg!(target_arch = "wasm32") {
+    let (line, page) = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         let notch = WHEEL_NOTCH as f32;
         (notch / 3.0, notch)
     } else {

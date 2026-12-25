@@ -2158,7 +2158,7 @@ fn many_entities(n: usize) -> Drawing {
 }
 
 /// An AutoCAD 2010 (AC1024) DWG of `n` entities, made through the DWG bridge.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn ac1024_dwg(n: usize) -> Vec<u8> {
     let dxf = write_dxf(&many_entities(n)).replacen("AC1015", "AC1024", 1);
     let dwg = craft_dwg::dxf_to_dwg(dxf.as_bytes()).unwrap();
@@ -2169,7 +2169,7 @@ fn ac1024_dwg(n: usize) -> Vec<u8> {
 /// Issue #57: an AutoCAD 2010 DWG with tens of thousands of entities opens completely, and its
 /// DXF rendition stays far inside the limits (about 6 bytes of DXF and 0.4 group codes per DWG
 /// byte), so a 10 MB file is nowhere near them.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn ac1024_dwg_with_many_entities_opens() {
     crate::dwg_worker::allow_in_process();
@@ -2188,7 +2188,7 @@ fn ac1024_dwg_with_many_entities_opens() {
 /// thousands of times larger than the file) stops at the DXF size limit instead of filling memory
 /// and failing later with "file too large"; the DWG size is checked before reading; the DXF
 /// group-code count before parsing.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn oversized_dwg_and_dxf_are_rejected_early() {
     let dwg = ac1024_dwg(3000);
@@ -2334,9 +2334,9 @@ fn attributes_keep_all_fifteen_justifications_through_dxf_and_dwg() {
     let dxf = write_dxf(&d);
     // The DWG half needs the DWG bridge, which wasm32 and FreeBSD aarch64 build without
     // (craft-dwg's build script); the DXF half runs everywhere.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     let from_dwg = Some(read_dxf(&craft_dwg::dwg_to_dxf(&craft_dwg::dxf_to_dwg(dxf.as_bytes()).unwrap()).unwrap()).unwrap());
-    #[cfg(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64")))]
+    #[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64")))]
     let from_dwg = None;
     for (back, what) in [Some((read_dxf(dxf.as_bytes()).unwrap(), "DXF")), from_dwg.map(|d| (d, "DWG"))].into_iter().flatten() {
         let ins = first(&back, |k| if let EntityKind::Insert(i) = k { Some(i.clone()) } else { None });
@@ -2360,7 +2360,7 @@ fn attributes_keep_all_fifteen_justifications_through_dxf_and_dwg() {
 /// Issue #800: one unreadable object record doesn't fail the whole DWG. The reader skips it, the
 /// rest opens, and the drawing's read notes say how many records were left out and of which
 /// types, so a partial read never passes for a complete one. A complete read has no notes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn damaged_dwg_opens_partially_and_says_what_it_left_out() {
     crate::dwg_worker::allow_in_process();
@@ -2399,7 +2399,7 @@ fn damaged_dwg_opens_partially_and_says_what_it_left_out() {
 /// has shipped AC1009 DWG read since 0.6.2, with comprehensive support since 0.6.6.
 /// CADCraft cannot *write* R12 DWG (`craft_dwg::encode` starts at AC1012), so the fixture
 /// comes from acadrust itself, at the version it names.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn r12_ac1009_dwg_reads() {
     use acadrust::{CadDocument, DwgWriter, DxfVersion, EntityType, Line};
@@ -2716,7 +2716,7 @@ fn layer_states_roundtrip_next_to_constraints() {
     assert_eq!(back.layer_states, d.layer_states);
     assert_eq!(back.constraints, constraints);
     assert_eq!(roundtrip(&back).layer_states, d.layer_states);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     assert_eq!(read(&write(&d, "x.dwg").unwrap(), "x.dwg").unwrap().layer_states, d.layer_states);
     // Drawings without saved layer states carry neither.
     let none = write_dxf(&Drawing::new_imperial());
@@ -3461,7 +3461,7 @@ fn reads_utf8_and_code_page_text() {
 }
 
 /// Saving as DWG goes through this DXF and acadrust, which decodes the escapes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dwg_roundtrip_keeps_non_ascii_text() {
     crate::dwg_worker::allow_in_process();
@@ -3564,7 +3564,7 @@ fn extension_sample_roundtrips_and_can_be_exported() {
 /// DXF → DWG (acadrust) → DXF keeps what the DWG bridge supports: dimension styles with
 /// arrow blocks, override and associativity xdata, the constraint XRECORD, tables and text
 /// style flags. (TABLESTYLE objects do not survive the bridge.)
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn dwg_roundtrip_keeps_extension_data() {
     crate::dwg_worker::allow_in_process();
@@ -3855,7 +3855,7 @@ fn gradient_falls_back_to_xdata_and_native_groups_win() {
 }
 
 /// Issue #80: DWG saves (R2000, which has no native gradient fields) keep the gradient too.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn gradient_hatch_roundtrips_through_dwg() {
     crate::dwg_worker::allow_in_process();
@@ -5901,7 +5901,7 @@ fn proxies_keep_their_class_when_classes_are_rewritten() {
 /// classes there: a 2018 drawing's piping proxies came out as LARGE_RADIAL_DIMENSION and
 /// SECTIONOBJECT, and the ODA File Converter refused the file ("AcDbProxyObject can't be cast to
 /// AcDbBlockTableRecord"). A DWG before 2013 leaves them out (acadrust writes no class for them).
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn proxies_keep_their_class_in_dwg() {
     use acadrust::entities::{EntityType, ExtendedEntityData};
@@ -5944,7 +5944,7 @@ fn proxies_keep_their_class_in_dwg() {
 /// its CLASSES ([`proxy_file`]'s "Stray", 537): kept with that number it would name some other
 /// class of the DWG, so the DWG leaves it out, as CADCraft's own save does, and keeps the proxies
 /// whose classes it can name.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_proxy_whose_class_is_unknown_is_left_out_of_the_dwg() {
     use acadrust::entities::{EntityType, ExtendedEntityData};
@@ -5977,7 +5977,7 @@ fn a_proxy_whose_class_is_unknown_is_left_out_of_the_dwg() {
 
 /// What the DWG writer reports it left out counts the proxy it can't name, so a save's loss
 /// report has it with the other records the DWG doesn't keep.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_proxy_left_out_of_the_dwg_is_counted_as_unwritten() {
     let (_, unwritten) = craft_dwg::dxf_to_dwg_noted(&proxy_file(), "AC1032").unwrap();
@@ -5993,7 +5993,7 @@ fn a_proxy_left_out_of_the_dwg_is_counted_as_unwritten() {
 /// numbers can't be mapped to the DWG's classes. Kept as they were, they named other classes
 /// (the ODA refuses such a file), so the DWG leaves them out, as a pre-2013 DWG does, and the
 /// rest of the drawing is written.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_binary_dxf_leaves_its_proxies_out_of_the_dwg() {
     use acadrust::entities::{EntityType, ExtendedEntityData};
@@ -6543,7 +6543,7 @@ fn hatch_loop_not_closed_is_skipped_whole_wherever_it_is() {
 
 /// An arbitrary handle (group 320) an application stored goes into a DWG as the save wrote it, and no record
 /// has its number: not one the encoder adds either, the dictionaries a drawing doesn't have (#4685).
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn an_arbitrary_handle_saved_as_read_names_no_record_of_a_dwg() {
     crate::dwg_worker::allow_in_process();

@@ -91,7 +91,7 @@ impl PlotStyleStore {
     }
 
     /// The `plotstyles` folder of the CADCraft settings directory.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn settings_folder() -> PlotStyleStore {
         fn dir() -> std::result::Result<std::path::PathBuf, String> {
             crate::settings_dir::current()
@@ -141,11 +141,11 @@ impl PlotStyleStore {
 
 fn store() -> PlotStyleStore {
     *STORE.get_or_init(|| {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             PlotStyleStore::settings_folder()
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             PlotStyleStore::memory()
         }

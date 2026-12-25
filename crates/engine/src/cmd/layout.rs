@@ -1272,7 +1272,7 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
             r
         }
         (None, Some(_path)) => {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             {
                 let path = _path;
                 // Exclusively create a fresh temporary file and rename it into place so a planted
@@ -1285,7 +1285,7 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
                 super::file::report_notes(s, &mut r, notes);
                 r
             }
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             {
                 super::exchange::deliver_file(cmd, _path, &bytes, super::file::deliver())?;
                 let mut r = json!({ "path": _path, "bytes": bytes.len(), "layout": layout, "pages": pages, "format": format });

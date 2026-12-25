@@ -448,7 +448,7 @@ fn library_items(ui: &egui::Ui, path: &str, refresh: u32, pictures: &SharedPictu
 /// Read a library on a worker thread: a big drawing or a slow network folder must not stop the
 /// interface. The web has no threads and reads it now, as OPEN does.
 fn read_in_background(ctx: &egui::Context, path: &str, place: Read<'static>) -> Slot {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         let slot = Slot::default();
         let (out, ctx, owned) = (slot.clone(), ctx.clone(), path.to_string());
@@ -464,7 +464,7 @@ fn read_in_background(ctx: &egui::Context, path: &str, place: Read<'static>) -> 
         }
         slot
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = (ctx, place);
         Arc::new(Mutex::new(Some(read_library(path))))
@@ -528,7 +528,7 @@ impl Shape {
 }
 
 /// Cancels a build when `deadline` passes, unless the returned channel is dropped first.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn watchdog(cancel: Arc<AtomicBool>, deadline: Duration) -> Option<(std::sync::mpsc::Sender<()>, std::thread::JoinHandle<()>)> {
     use std::sync::mpsc::{RecvTimeoutError, channel};
     let (done, wait) = channel::<()>();
@@ -544,12 +544,12 @@ fn watchdog(cancel: Arc<AtomicBool>, deadline: Duration) -> Option<(std::sync::m
 /// (there is no timer on the web, where the block's size and the renderer's own limits apply).
 fn build_within(d: &Drawing, ents: &[&Entity], mut opts: Options, cancel: &Arc<AtomicBool>, deadline: Option<Duration>) -> Option<DisplayList> {
     opts.cancel = Some(cancel.clone());
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let timer = deadline.and_then(|t| watchdog(cancel.clone(), t));
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = deadline;
     let built = catch_unwind(AssertUnwindSafe(|| build_entities(d, ents.iter().copied(), &opts)));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some((done, timer)) = timer {
         drop(done);
         let _ = timer.join();
@@ -673,11 +673,11 @@ fn outline(d: &Drawing, b: &Block, cancel: &Arc<AtomicBool>, deadline: Option<Du
     // A coarse pass for the size, then one detailed to match it. The view height is given, so a
     // point is sized by the block and the drawing is not scanned for its extents.
     let coarse = Options { tolerance: 1.0, min_dash: NO_DASHES, lineweights: false, view_height: 1.0, ..Options::default() };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let started = std::time::Instant::now();
     let first = build_within(d, &ents, coarse, cancel, deadline)?;
     // The two passes share one deadline: a preview takes `PREVIEW_DEADLINE` at most, not twice that.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let deadline = left(deadline, started.elapsed());
     let span = first.bounds.width().max(first.bounds.height());
     if !(span.is_finite() && span > 0.0) {
@@ -733,7 +733,7 @@ struct Painting<'a> {
     pictures: &'a mut Pictures,
     builds_left: usize,
     /// When the frame stops building previews (the web has no clock to read, so no limit there).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     until: std::time::Instant,
 }
 
@@ -743,16 +743,16 @@ impl<'a> Painting<'a> {
         Self {
             pictures,
             builds_left: BUILDS_PER_FRAME,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             until: std::time::Instant::now() + PREVIEW_DEADLINE,
         }
     }
 
     /// Whether the frame has used its time: what is still to build waits for the next frame.
     fn out_of_time(&self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         return std::time::Instant::now() >= self.until;
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         false
     }
 }
@@ -1706,7 +1706,7 @@ mod tests {
         assert!(super::MAX_CACHED_POINTS * std::mem::size_of::<Pos2>() <= 64 << 20);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_frame_stops_building_previews_when_its_time_is_used() {
         let mut p = Pictures::default();

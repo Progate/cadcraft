@@ -1130,7 +1130,7 @@ cfg_if::cfg_if! {
         type Api = hal::api::Metal;
     }
     // Wasm + Vulkan
-    else if #[cfg(all(not(target_arch = "wasm32"), feature = "vulkan"))] {
+    else if #[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), feature = "vulkan"))] {
         type Api = hal::api::Vulkan;
     }
     // Windows + DX12

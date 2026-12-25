@@ -10,21 +10,21 @@
 //! `data-host="page"` on the canvas, talking over DOM `CustomEvent`s on it (`host.rs`).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod api;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub mod download;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod file_providers;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod fonts;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod host;
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 mod panel_layout;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod web {
     use cadcraft_engine::Session;
     use cadcraft_ui_egui::{CadApp, Services};
@@ -274,7 +274,7 @@ mod web {
 }
 
 /// True when the URL query (`?cpu&sample`) has a `cpu` flag: the CPU canvas path is requested.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn wants_cpu(query: &str) -> bool {
     query.trim_start_matches('?').split('&').any(|p| p == "cpu" || p.starts_with("cpu="))
 }
@@ -282,7 +282,7 @@ fn wants_cpu(query: &str) -> bool {
 /// The browser tab title: the open drawing's file name, a bullet once it has unsaved changes,
 /// and the app name (`drawing.dwg • — CADCraft`), or just the app name with no drawing. An
 /// embedding page (`?host=parent`) reads it to tell which drawing opened and whether it is dirty.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn document_title(name: Option<&str>, dirty: bool) -> String {
     match name.filter(|n| !n.trim().is_empty()) {
         Some(name) => format!("{name}{} — CADCraft", if dirty { " •" } else { "" }),
@@ -292,7 +292,7 @@ fn document_title(name: Option<&str>, dirty: bool) -> String {
 
 /// The title to write this frame, or `None` while the page already shows it: the browser needs
 /// the document title only when it changes, not on every frame.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn title_to_send(sent: &mut Option<String>, name: Option<&str>, dirty: bool) -> Option<String> {
     let title = document_title(name, dirty);
     if sent.as_deref() == Some(title.as_str()) {
@@ -306,7 +306,7 @@ fn title_to_send(sent: &mut Option<String>, name: Option<&str>, dirty: bool) -> 
 /// whether it wrote one. Split from [`title_to_send`] so the change decision and the write are
 /// both testable: eframe's web backend ignores `egui::ViewportCommand::Title`, so a title that is
 /// computed but not written leaves the tab on `CADCraft`.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), test))]
 fn push_title(sent: &mut Option<String>, name: Option<&str>, dirty: bool, write: impl FnOnce(&str)) -> bool {
     match title_to_send(sent, name, dirty) {
         Some(title) => {
@@ -317,15 +317,15 @@ fn push_title(sent: &mut Option<String>, name: Option<&str>, dirty: bool, write:
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 mod upload;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn main() {
     web::start();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn main() {
     eprintln!("cadcraft-web only runs in the browser: build it with `trunk build --release` in apps/cadcraft-web");
 }
