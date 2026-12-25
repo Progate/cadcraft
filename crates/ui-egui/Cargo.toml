@@ -27,8 +27,6 @@ craft-fonts-build = { workspace = true }
 craft-window = { workspace = true }
 egui = { workspace = true }
 egui_extras = { workspace = true }
-# GPU canvas paint callback (same egui-wgpu/wgpu eframe uses with its "wgpu" feature).
-egui-wgpu = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
@@ -43,6 +41,14 @@ craft-update = { workspace = true }
 # Agents in the open window: the agent link host and the Agents page of Options.
 craft-automation = { workspace = true, features = ["ui", "agents"] }
 craft-control = { workspace = true, features = ["agents"] }
+
+# GPU canvas paint callback (same egui-wgpu/wgpu eframe uses with its "wgpu" feature).
+[target.'cfg(not(all(target_arch = "wasm32", not(target_os = "unknown"))))'.dependencies]
+egui-wgpu = { workspace = true }
+
+# BrowserOS has no GPU: the canvas draws on the CPU, so wgpu comes without its backends.
+[target.'cfg(all(target_arch = "wasm32", not(target_os = "unknown")))'.dependencies]
+egui-wgpu = { version = "0.37", default-features = false }
 
 [dev-dependencies]
 # `Updater::ready_for_tests`.

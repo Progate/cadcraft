@@ -22,6 +22,17 @@ craft-libs は Progate/craft-libs の `browseros-cadcraft`、egui は Progate/eg
 パネルの並びなどを保存する `apps/cadcraft/src/workspace.rs` はデスクトップ版の実行ファイルの中にある。BrowserOS の窓は
 別の実行ファイル（packages の native/）が持つので、`cadcraft-ui-egui` の `workspace` として同じファイルを出す。
 
+### 日本語の画面
+
+`crates/ui-egui/src/i18n/ja.tsv` は上流への寄稿（storytold/cadcraft#1822）に、画面にあって表に無い行を足したもの。
+書体の候補（`theme.rs` の `japanese_fonts`）には BrowserOS の Noto Sans JP を足す。画面に出すアプリの名前は「CAD」にする
+（`os_window::name_for` と ja.tsv）。上流に ja が入ったら上流の表へ寄せ、足した行だけを残す。
+
+### GPU のバックエンドを持たない
+
+BrowserOS のプロセスから GPU は使えず、図面は CPU で描く。`crates/ui-egui/Cargo.toml` は BrowserOS のときだけ
+`egui-wgpu` を既定の機能なし（wgpu のバックエンドなし）で引く。
+
 ### 更新の確かめを持たない
 
 BrowserOS にはパッケージとして配るので、ブラウザー版と同じく Help の「Check for Updates…」を外す。
