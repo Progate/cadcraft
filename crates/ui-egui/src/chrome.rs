@@ -525,7 +525,8 @@ fn draw_status_toggles(
 /// layout in the Model tab and edits them. Returns the right edge left for the controls before it.
 fn layout_mode_button(app: &mut CadApp, ui: &mut egui::Ui, p: &egui::Painter, t: &Tokens, right: f32, cy: f32) -> f32 {
     let label = crate::i18n::t("Layout Mode");
-    let width = label.chars().count() as f32 * 6.6 + 16.0;
+    // Measured, not estimated from the letter count: Japanese letters are about twice as wide.
+    let width = p.layout_no_wrap(label.to_string(), crate::theme::small(), t.text).size().x + 16.0;
     let br = Rect::from_min_size(pos2(right - width, cy - 9.0), vec2(width, 18.0));
     let resp = ui.interact(br, ui.scope_id().with("layout_mode_button"), Sense::click());
     let on = app.canvas.layout.on;
